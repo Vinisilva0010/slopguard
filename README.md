@@ -87,40 +87,70 @@ Add `--json` to `check`, `verify`, `all`, `graph`, or `diff` for machine-readabl
 
 ---
 
+## System Design
+
+`slopguard` is structured as a 4-crate Rust workspace with strict, self-enforced boundaries (*dogfooding*). Every step in the pipeline is deterministic and produces structured data.
+
+### High-Level Architecture & Data Flow
+
+```text
+  slopguard.toml + Source Files + Running CLI / HTTP Services
+                             │
+                             ▼
+                  ┌────────────────────┐
+                  │   slopguard-cli    │  Parses CLI flags (clap), routes commands,
+                  │  (Entrypoint)      │  formats output, maps Verdict -> Exit Code
+                  └─────────┬──────────┘
+                            │
+          ┌─────────────────┴─────────────────┐
+          ▼                                   ▼
+┌──────────────────────┐           ┌──────────────────────┐
+│    slopguard-arch    │           │  slopguard-runtime   │
+│   (Static Engine)    │           │   (Dynamic Engine)   │
+├──────────────────────┤           ├──────────────────────┤
+│ - Stack auto-detect  │           │ - Shell runner with  │
+│ - Import graph       │           │   safe timeout_ms    │
+│ - Boundary checker   │           │ - HTTP checks (ureq) │
+│ - Banned patterns    │           │ - JSON contract &    │
+│ - Comment slop check │           │   idempotency checks │
+└──────────┬───────────┘           └──────────┬───────────┘
+           │                                  │
+           └────────────────┬─────────────────┘
+                            ▼
+                  ┌────────────────────┐
+                  │   slopguard-core   │  Pure domain crate (zero internal deps):
+                  │  (Domain & Proof)  │  Config, Verdict, Diagnostic (fix_hint),
+                  └─────────┬──────────┘  EvidenceBundle, diff_bundles
+                            │
+                            ▼
+     ┌───────────────────────────────────────────────┐
+     │ Outputs: Terminal / --json / Exit Code 0,1,2  │
+     │ Artifacts: evidence.json + evidence.md (PR)   │
+     └───────────────────────────────────────────────┘
+```
+
+### How Each Crate Works
+
+| Crate | Responsibility | Allowed Internal Dependencies |
+| --- | --- | --- |
+| `slopguard-core` | Pure domain models: `Config`, `Verdict` (`Pass`/`Fail`/`Blocked`), `Diagnostic` (always carrying a `fix_hint`), `CheckReport`, `EvidenceBundle`, and `diff_bundles`. | None (pure leaf crate) |
+| `slopguard-arch` | Walks repository files (respecting `ignore_dirs`), detects stacks (`detect.rs`), builds deterministic dependency graphs (`graph.rs`), enforces layer boundaries, checks banned patterns (literal or regex), and flags workaround/noise comments. | `slopguard-core` only |
+| `slopguard-runtime` | Executes CLI invariants using `spawn()` + piped reader threads + `try_wait()` timeout enforcement, and executes HTTP invariants via synchronous `ureq`. Checks env prerequisites, exit codes, stdout/stderr, JSON keys, latency budgets, and idempotency. | `slopguard-core` only |
+| `slopguard-cli` | Thin orchestration binary (`clap`) exposing `init`, `check`, `verify`, `all`, `map`, `graph`, and `diff`, writing Evidence Bundles and returning deterministic exit codes (`0`, `1`, `2`). | `core`, `arch`, `runtime` |
+
+### Key Engineering Decisions
+
+1. **Verdict Aggregation Precedence (`FAIL > BLOCKED > PASS`):** A single failing check always fails the run (`exit 1`). Missing environment variables or offline HTTP services return `BLOCKED` (`exit 2`) so CI and agents never mistake a broken environment for a passing build.
+2. **Synchronous & Lightweight by Design:** No Tokio or heavy async runtime. Using Rust `std::process`, `std::thread`, and synchronous `ureq` keeps compile times fast and the binary self-contained.
+3. **Strict Compiler Guardrails:** Workspace-level Clippy rules deny `unwrap_used`, `expect_used`, `panic`, `todo`, and `unimplemented`, making runtime crashes structurally hard to introduce.
+4. **Actionable Diagnostics:** Every `Diagnostic` requires a `fix_hint` field so AI agents and humans immediately know the root cause and how to fix it.
+5. **Dogfooding in CI:** Every push and Pull Request runs `slopguard all` against `slopguard` itself and posts `.slopguard/evidence/evidence.md` as a PR comment.
+
+---
+
 ## AI Agent Skill
 
 Use the official skill in [`skills/slopguard/SKILL.md`](skills/slopguard/SKILL.md) with Cursor, Claude Code, Codex, or any agent supporting `SKILL.md`.
-
----
-
-## Workspace Architecture
-
-`slopguard` enforces its own boundaries (*dogfooding*):
-
-```text
-slopguard-cli      --> orchestrates commands and terminal/JSON output
-  ├── slopguard-arch     --> auto-detection, dependency graph & slop detector (depends only on core)
-  ├── slopguard-runtime  --> CLI & HTTP invariant runner with timeouts (depends only on core)
-  └── slopguard-core     --> pure domain types, config parser, EvidenceBundle & diff
-```
-
----
-
-## Design System
-
-Both this `README.md` and the documentation site (`docs/index.html`) follow the **Industrial Verification** visual language:
-
-| Token | Value | Usage |
-| --- | --- | --- |
-| `Canvas Dark` | `#0B0F19` | Primary docs background and hero surfaces |
-| `Surface Elevated` | `#111827` | Cards, sidebar, and code blocks |
-| `Border Subtle` | `#1F2937` | Structural dividers and tables |
-| `Accent Signal` | `#38BDF8` | Links, active navigation, and interactive highlights |
-| `Status PASS` | `#10B981` | Passing checks, exit code `0` |
-| `Status FAIL` | `#EF4444` | Failed invariants, exit code `1` |
-| `Status BLOCKED` | `#F59E0B` | Missing env/service, exit code `2` |
-| `UI Font` | `Inter, system-ui, sans-serif` | Readable prose and headings |
-| `Code Font` | `JetBrains Mono, ui-monospace, monospace` | CLI commands, TOML, and verdicts |
 
 ---
 

@@ -310,22 +310,62 @@
     .layer.l3 { width: 76%; border-left: 4px solid var(--blocked); }
     .layer.l4 { width: 64%; border-left: 4px solid var(--muted); }
 
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin: 18px 0;
-    }
-    .swatch {
+    .arch-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      overflow: hidden;
+      padding: 20px;
+      margin: 18px 0 24px;
     }
-    .swatch-color { height: 56px; width: 100%; }
-    .swatch-meta { padding: 10px 12px; font-size: 12.5px; }
-    .swatch-meta strong { display: block; color: var(--heading); }
-    .swatch-meta code { font-size: 11.5px; }
+
+    .arch-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .arch-node {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      min-width: 210px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .arch-node.core { border-color: var(--pass); }
+    .arch-node.cli { border-color: var(--accent); }
+    .arch-node strong { display: block; color: var(--heading); font-family: var(--font-mono); font-size: 13.5px; }
+    .arch-node span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+
+    .arch-arrow {
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 8px 0;
+    }
+
+    .flow-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flow-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .flow-list strong { color: var(--heading); }
 
     @media (max-width: 860px) {
       .sidebar { display: none; }
@@ -357,15 +397,15 @@
         <a class="nav-link" href="#philosophy">The Trust Pyramid</a>
       </div>
       <div class="nav-group">
-        <div class="nav-label">Reference</div>
-        <a class="nav-link" href="#commands">CLI Commands</a>
-        <a class="nav-link" href="#config">slopguard.toml</a>
+        <div class="nav-label">Architecture</div>
+        <a class="nav-link" href="#system-design">System Design</a>
         <a class="nav-link" href="#verdicts">Verdicts, Diff &amp; Evidence</a>
       </div>
       <div class="nav-group">
-        <div class="nav-label">Ecosystem</div>
+        <div class="nav-label">Reference</div>
+        <a class="nav-link" href="#commands">CLI Commands</a>
+        <a class="nav-link" href="#config">slopguard.toml</a>
         <a class="nav-link" href="#agents">AI Agent Skill</a>
-        <a class="nav-link" href="#design-system">Design System</a>
       </div>
     </aside>
 
@@ -448,6 +488,109 @@ slopguard all</code></pre>
             <strong>4. Thin Prose (AGENTS.md &amp; SKILL.md)</strong>
             <span>Judgment calls only — never repeat rules that belong in code</span>
           </div>
+        </div>
+      </section>
+
+      <section id="system-design">
+        <h2>System Design</h2>
+        <p>
+          <code>slopguard</code> is built as a modular 4-crate Rust workspace where each layer has a single job and strict dependency boundaries — enforced by <code>slopguard</code> itself on every commit.
+        </p>
+
+        <h3>1. Component Architecture</h3>
+        <div class="arch-box">
+          <div class="arch-row">
+            <div class="arch-node cli">
+              <strong>slopguard-cli</strong>
+              <span>Command router (clap), terminal/JSON formatter, exit code mapper (0 / 1 / 2)</span>
+            </div>
+          </div>
+          <div class="arch-arrow">▼ &nbsp; orchestrates static + dynamic engines &nbsp; ▼</div>
+          <div class="arch-row">
+            <div class="arch-node">
+              <strong>slopguard-arch</strong>
+              <span>Stack auto-detection, dependency graph builder, boundary &amp; slop scanner</span>
+            </div>
+            <div class="arch-node">
+              <strong>slopguard-runtime</strong>
+              <span>Shell runner with safe timeouts, HTTP checker (ureq), JSON &amp; idempotency checks</span>
+            </div>
+          </div>
+          <div class="arch-arrow">▼ &nbsp; both engines share pure contracts only &nbsp; ▼</div>
+          <div class="arch-row">
+            <div class="arch-node core">
+              <strong>slopguard-core</strong>
+              <span>Pure domain layer: Config, Verdict, Diagnostic (fix_hint), EvidenceBundle, diff_bundles</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>2. End-to-End Execution Pipeline</h3>
+        <ul class="flow-list">
+          <li><strong>Step 1 — Load Config:</strong> <code>slopguard-core</code> parses <code>slopguard.toml</code> into typed structs with safe defaults.</li>
+          <li><strong>Step 2 — Static Analysis:</strong> <code>slopguard-arch</code> walks source files (skipping ignored dirs), checks import boundaries, banned patterns (literal or regex), comment density, and workaround markers.</li>
+          <li><strong>Step 3 — Runtime Verification:</strong> <code>slopguard-runtime</code> checks required env vars first (returning <code>BLOCKED</code> if missing), executes CLI commands with non-blocking <code>spawn()</code> + <code>try_wait()</code> timeouts, and calls HTTP endpoints with <code>ureq</code>.</li>
+          <li><strong>Step 4 — Honest Aggregation:</strong> <code>EvidenceBundle::from_reports</code> combines all suites using strict precedence: <code>FAIL &gt; BLOCKED &gt; PASS</code>.</li>
+          <li><strong>Step 5 — Proof &amp; Exit Code:</strong> Writes <code>.slopguard/evidence/evidence.json</code> and <code>evidence.md</code>, then exits with <code>0</code>, <code>1</code>, or <code>2</code> so CI pipelines and agents react deterministically.</li>
+        </ul>
+
+        <h3>3. Key Engineering Decisions</h3>
+        <div class="card-grid">
+          <div class="card">
+            <h4>Enforced Crate Isolation</h4>
+            <p><code>slopguard-arch</code> and <code>slopguard-runtime</code> never import each other; all shared types live in pure <code>slopguard-core</code>.</p>
+          </div>
+          <div class="card">
+            <h4>Zero Async Bloat</h4>
+            <p>Built on Rust <code>std::process</code>, <code>std::thread</code>, and synchronous <code>ureq</code> — fast compilation, small binary, zero external runtime.</p>
+          </div>
+          <div class="card">
+            <h4>Safe Process Timeouts</h4>
+            <p>Piped reader threads + <code>try_wait()</code> polling + <code>child.kill()</code> ensure hung commands never freeze CI pipelines.</p>
+          </div>
+          <div class="card">
+            <h4>Compiler-Level Guardrails</h4>
+            <p>Workspace Clippy denies <code>unwrap_used</code>, <code>expect_used</code>, <code>panic</code>, <code>todo</code>, and <code>unimplemented</code> across every crate.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="verdicts">
+        <h2>Verdicts, Regression Diff &amp; Evidence Bundles</h2>
+        <p>
+          Never confuse a missing environment variable or offline local server with a passing build — or with a code bug. <code>slopguard</code> reports three distinct states:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Verdict</th>
+              <th>Exit Code</th>
+              <th>When it happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pass">PASS</span></td>
+              <td><code>0</code></td>
+              <td>All static rules, runtime checks, or diff comparisons passed.</td>
+            </tr>
+            <tr>
+              <td><span class="pill fail">FAIL</span></td>
+              <td><code>1</code></td>
+              <td>A boundary, pattern, comment rule, timeout, runtime invariant, or regression failed.</td>
+            </tr>
+            <tr>
+              <td><span class="pill blocked">BLOCKED</span></td>
+              <td><code>2</code></td>
+              <td>A required env var is missing, an HTTP service is unreachable, or no runtime checks exist yet.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code># Compare main baseline against current branch evidence
+slopguard diff main-evidence.json .slopguard/evidence/evidence.json --max-latency-increase-pct 50</code></pre>
         </div>
       </section>
 
@@ -561,45 +704,6 @@ timeout_ms = 3000</code></pre>
         </div>
       </section>
 
-      <section id="verdicts">
-        <h2>Verdicts, Regression Diff &amp; Evidence Bundles</h2>
-        <p>
-          Never confuse a missing environment variable or offline local server with a passing build — or with a code bug. <code>slopguard</code> reports three distinct states:
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Verdict</th>
-              <th>Exit Code</th>
-              <th>When it happens</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="pill pass">PASS</span></td>
-              <td><code>0</code></td>
-              <td>All static rules, runtime checks, or diff comparisons passed.</td>
-            </tr>
-            <tr>
-              <td><span class="pill fail">FAIL</span></td>
-              <td><code>1</code></td>
-              <td>A boundary, pattern, comment rule, timeout, runtime invariant, or regression failed.</td>
-            </tr>
-            <tr>
-              <td><span class="pill blocked">BLOCKED</span></td>
-              <td><code>2</code></td>
-              <td>A required env var is missing, an HTTP service is unreachable, or no runtime checks exist yet.</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code># Compare main baseline against current branch evidence
-slopguard diff main-evidence.json .slopguard/evidence/evidence.json --max-latency-increase-pct 50</code></pre>
-        </div>
-      </section>
-
       <section id="agents">
         <h2>AI Agent Skill</h2>
         <p>
@@ -611,52 +715,6 @@ slopguard diff main-evidence.json .slopguard/evidence/evidence.json --max-latenc
 2. Implement the change cleanly without workaround comments.
 3. Run `slopguard all --json` and fix every diagnostic using its `fix_hint`.
 4. Run `slopguard diff` against baseline and attach `.slopguard/evidence/evidence.md` to the PR.</code></pre>
-        </div>
-      </section>
-
-      <section id="design-system">
-        <h2>Design System — Industrial Verification</h2>
-        <p>
-          Both this documentation site and the repository <code>README.md</code> share one strict visual language: high-contrast dark surfaces, monospaced technical precision, and semantic status colors aligned directly with exit codes.
-        </p>
-
-        <h3>Color Tokens</h3>
-        <div class="swatch-grid">
-          <div class="swatch">
-            <div class="swatch-color" style="background:#0B0F19;"></div>
-            <div class="swatch-meta"><strong>Canvas Dark</strong><code>#0B0F19</code></div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-color" style="background:#111827;"></div>
-            <div class="swatch-meta"><strong>Surface Elevated</strong><code>#111827</code></div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-color" style="background:#38BDF8;"></div>
-            <div class="swatch-meta"><strong>Accent Signal</strong><code>#38BDF8</code></div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-color" style="background:#10B981;"></div>
-            <div class="swatch-meta"><strong>Status PASS</strong><code>#10B981</code></div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-color" style="background:#EF4444;"></div>
-            <div class="swatch-meta"><strong>Status FAIL</strong><code>#EF4444</code></div>
-          </div>
-          <div class="swatch">
-            <div class="swatch-color" style="background:#F59E0B;"></div>
-            <div class="swatch-meta"><strong>Status BLOCKED</strong><code>#F59E0B</code></div>
-          </div>
-        </div>
-
-        <h3>Typography &amp; Status Components</h3>
-        <div class="card">
-          <p style="margin-bottom:10px;"><strong>UI Font:</strong> <code>Inter, system-ui, sans-serif</code> — clean hierarchy for prose and navigation.</p>
-          <p style="margin-bottom:14px;"><strong>Code Font:</strong> <code>JetBrains Mono, ui-monospace, monospace</code> — exact alignment for CLI flags, TOML keys, and exit codes.</p>
-          <div class="pill-row" style="margin-bottom:0;">
-            <span class="pill pass">PASS · 0</span>
-            <span class="pill fail">FAIL · 1</span>
-            <span class="pill blocked">BLOCKED · 2</span>
-          </div>
         </div>
       </section>
     </main>
