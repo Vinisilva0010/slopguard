@@ -9,5 +9,6 @@ workspace = true
 
 [dependencies]
 regex.workspace = true
+serde.workspace = true
 slopguard-core = { path = "../slopguard-core" }
 walkdir.workspace = true

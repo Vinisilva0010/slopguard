@@ -1,3 +1,9 @@
+pub mod detect;
+pub mod graph;
+
+pub use detect::detect_project_template;
+pub use graph::{build_dependency_graph, DependencyEdge, DependencyGraph};
+
 use regex::Regex;
 use slopguard_core::{BannedPattern, BoundaryRule, CheckReport, Config, Diagnostic, Severity, Verdict};
 use std::fs;
@@ -397,6 +403,63 @@ mod tests {
 
         assert_eq!(report.verdict, Verdict::Pass);
         assert!(report.diagnostics.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn auto_detects_node_and_python_stacks() -> Result<(), Box<dyn std::error::Error>> {
+        let node_dir = make_temp_dir("detect_node")?;
+        fs::write(node_dir.join("package.json"), r#"{"name":"web","scripts":{"test":"vitest"}}"#)?;
+        let (stack, toml_str) = detect_project_template(&node_dir, "web");
+        fs::remove_dir_all(&node_dir)?;
+        assert_eq!(stack, "Node / TypeScript");
+        assert!(toml_str.contains("npm test"));
+
+        let py_dir = make_temp_dir("detect_py")?;
+        fs::write(py_dir.join("pyproject.toml"), "[project]\nname = \"pyapp\"\n")?;
+        let (py_stack, py_toml) = detect_project_template(&py_dir, "pyapp");
+        fs::remove_dir_all(&py_dir)?;
+        assert_eq!(py_stack, "Python");
+        assert!(py_toml.contains("no-bare-except"));
+        Ok(())
+    }
+
+    #[test]
+    fn builds_workspace_graph_and_marks_forbidden_edge() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = make_temp_dir("graph_ws")?;
+        fs::create_dir_all(dir.join("crates/app-core"))?;
+        fs::create_dir_all(dir.join("crates/app-cli"))?;
+        fs::write(
+            dir.join("crates/app-core/Cargo.toml"),
+            "[package]\nname = \"app-core\"\n[dependencies]\napp-cli = { path = \"../app-cli\" }\n",
+        )?;
+        fs::write(
+            dir.join("crates/app-cli/Cargo.toml"),
+            "[package]\nname = \"app-cli\"\n[dependencies]\napp-core = { path = \"../app-core\" }\n",
+        )?;
+
+        let cfg = Config {
+            project: ProjectConfig::default(),
+            architecture: ArchitectureConfig {
+                rules: vec![BoundaryRule {
+                    id: "core-no-cli".to_string(),
+                    from: "crates/app-core".to_string(),
+                    forbid_import: "app-cli".to_string(),
+                    fix_hint: "Remova dependencia.".to_string(),
+                }],
+            },
+            slop: SlopConfig::default(),
+            runtime: Default::default(),
+        };
+
+        let graph = build_dependency_graph(&dir, &cfg);
+        fs::remove_dir_all(&dir)?;
+
+        assert_eq!(graph.nodes, vec!["app-cli".to_string(), "app-core".to_string()]);
+        assert_eq!(graph.edges.len(), 2);
+        let mermaid = graph.to_mermaid();
+        assert!(mermaid.contains("app_core -. FORBIDDEN .-> app_cli"));
+        assert!(mermaid.contains("app_cli --> app_core"));
         Ok(())
     }
 }

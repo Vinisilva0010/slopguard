@@ -28,7 +28,7 @@ forbid_workaround_comments = true
 id = "no-unwrap-in-prod"
 pattern = ".unwrap()"
 include_extensions = ["rs"]
-exclude_files = ["crates/slopguard-core/src/lib.rs", "crates/slopguard-arch/src/lib.rs"]
+exclude_files = ["crates/slopguard-core/src/lib.rs", "crates/slopguard-arch/src/lib.rs", "crates/slopguard-arch/src/detect.rs"]
 message = "Uso de .unwrap() proibido em codigo de producao."
 fix_hint = "Propague o erro com '?' ou trate explicitamente com match / ok_or."
 

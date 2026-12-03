@@ -18,7 +18,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Cria um arquivo slopguard.toml pronto para uso no diretorio atual
+    /// Detecta a stack do repositorio e cria um slopguard.toml pronto para uso
     Init {
         /// Sobrescreve slopguard.toml se ja existir
         #[arg(long)]
@@ -52,6 +52,17 @@ enum Commands {
         #[arg(short, long, default_value = "slopguard.toml")]
         config: PathBuf,
     },
+    /// Gera o grafo real de dependencias entre crates ou camadas (ASCII, Mermaid ou JSON)
+    Graph {
+        #[arg(short, long, default_value = "slopguard.toml")]
+        config: PathBuf,
+        #[arg(long)]
+        mermaid: bool,
+        #[arg(long)]
+        json: bool,
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
 }
 
 fn main() -> ExitCode {
@@ -76,8 +87,9 @@ fn run(cli: Cli) -> Result<Verdict> {
                 .ok()
                 .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
                 .unwrap_or_else(|| "meu-projeto".to_string());
-            let content = Config::default_template(&dir_name);
+            let (stack, content) = slopguard_arch::detect_project_template(Path::new("."), &dir_name);
             fs::write(target, content).context("falha ao gravar slopguard.toml")?;
+            println!("Stack detectada: {stack}");
             println!("slopguard.toml criado com sucesso para '{dir_name}'.");
             Ok(Verdict::Pass)
         }
@@ -128,6 +140,37 @@ fn run(cli: Cli) -> Result<Verdict> {
             let cfg = Config::load(&config)?;
             print_feature_map(&cfg);
             Ok(Verdict::Pass)
+        }
+        Commands::Graph {
+            config,
+            mermaid,
+            json,
+            out,
+        } => {
+            let cfg = Config::load(&config)?;
+            let graph = slopguard_arch::build_dependency_graph(Path::new("."), &cfg);
+            let output = if json {
+                serde_json::to_string_pretty(&graph)?
+            } else if mermaid {
+                graph.to_mermaid()
+            } else {
+                graph.to_ascii()
+            };
+
+            if let Some(path) = out {
+                fs::write(&path, &output)
+                    .with_context(|| format!("falha ao gravar grafo em '{}'", path.display()))?;
+                println!("Grafo salvo em {}", path.display());
+            } else {
+                print!("{output}");
+            }
+
+            let has_forbidden = graph.edges.iter().any(|e| e.forbidden);
+            Ok(if has_forbidden {
+                Verdict::Fail
+            } else {
+                Verdict::Pass
+            })
         }
     }
 }
