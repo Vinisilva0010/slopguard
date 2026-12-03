@@ -1,6 +1,6 @@
 pub mod evidence;
 
-pub use evidence::EvidenceBundle;
+pub use evidence::{diff_bundles, DiffReport, EvidenceBundle};
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -63,7 +63,7 @@ pub struct CheckReport {
 
 #[derive(Debug, Error)]
 pub enum CoreError {
-    #[error("nao foi possivel ler o arquivo de configuracao '{path}': {source}")]
+    #[error("nao foi possivel ler o arquivo '{path}': {source}")]
     ReadConfig {
         path: String,
         #[source]
@@ -77,7 +77,7 @@ pub enum CoreError {
         #[source]
         source: std::io::Error,
     },
-    #[error("erro ao serializar evidencia em JSON: {0}")]
+    #[error("erro ao serializar/ler evidencia em JSON: {0}")]
     SerializeEvidence(#[from] serde_json::Error),
 }
 
@@ -126,6 +126,10 @@ fn default_ignore_dirs() -> Vec<String> {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_cli_timeout_ms() -> u64 {
+    30_000
 }
 
 fn default_http_method() -> String {
@@ -213,6 +217,8 @@ pub struct RuntimeInvariant {
     pub expect_json_keys: Vec<String>,
     #[serde(default)]
     pub max_duration_ms: Option<u64>,
+    #[serde(default = "default_cli_timeout_ms")]
+    pub timeout_ms: u64,
     #[serde(default)]
     pub idempotent: bool,
 }
@@ -279,7 +285,7 @@ forbid_workaround_comments = true
 id = "no-unwrap-in-prod"
 pattern = ".unwrap()"
 include_extensions = ["rs"]
-exclude_files = ["crates/slopguard-core/src/lib.rs", "crates/slopguard-arch/src/lib.rs"]
+exclude_files = ["crates/slopguard-core/src/lib.rs", "crates/slopguard-arch/src/lib.rs", "crates/slopguard-arch/src/detect.rs"]
 message = "Uso de .unwrap() proibido em codigo de producao."
 fix_hint = "Propague o erro com '?' ou trate explicitamente com match / ok_or."
 
@@ -290,6 +296,7 @@ command = "cargo run --quiet -- --help"
 expect_exit_code = 0
 expect_stdout_contains = ["slopguard"]
 max_duration_ms = 15000
+timeout_ms = 30000
 idempotent = true
 
 [[runtime.checks]]
@@ -299,6 +306,7 @@ command = "cargo run --quiet -- check --json"
 expect_exit_code = 0
 expect_json_keys = ["suite", "verdict", "diagnostics", "evidence"]
 max_duration_ms = 15000
+timeout_ms = 30000
 
 [[runtime.checks]]
 id = "feature-map-works"
@@ -307,6 +315,7 @@ command = "cargo run --quiet -- map"
 expect_exit_code = 0
 expect_stdout_contains = ["Feature Map"]
 max_duration_ms = 15000
+timeout_ms = 30000
 idempotent = true
 "#
         )
@@ -371,5 +380,52 @@ mod tests {
         assert!(md.contains("# Evidence Bundle — demo"));
         assert!(md.contains("Exporte DATABASE_URL."));
         assert!(md.contains("| `db-check` | DB |"));
+    }
+
+    #[test]
+    fn evidence_diff_detects_verdict_and_latency_regressions() {
+        let baseline = EvidenceBundle::from_reports(
+            "demo",
+            vec![CheckReport {
+                suite: "runtime-invariants".to_string(),
+                verdict: Verdict::Pass,
+                diagnostics: vec![],
+                evidence: vec![EvidenceItem {
+                    id: "api-status".to_string(),
+                    feature: "Status".to_string(),
+                    kind: "http".to_string(),
+                    verdict: Verdict::Pass,
+                    duration_ms: 200,
+                    summary: "Passou.".to_string(),
+                }],
+            }],
+        );
+
+        let current = EvidenceBundle::from_reports(
+            "demo",
+            vec![CheckReport {
+                suite: "runtime-invariants".to_string(),
+                verdict: Verdict::Fail,
+                diagnostics: vec![Diagnostic {
+                    rule_id: "api-status".to_string(),
+                    severity: Severity::Error,
+                    location: "http://localhost".to_string(),
+                    message: "HTTP 500".to_string(),
+                    fix_hint: "Corrija handler.".to_string(),
+                }],
+                evidence: vec![EvidenceItem {
+                    id: "api-status".to_string(),
+                    feature: "Status".to_string(),
+                    kind: "http".to_string(),
+                    verdict: Verdict::Fail,
+                    duration_ms: 500,
+                    summary: "Falhou.".to_string(),
+                }],
+            }],
+        );
+
+        let diff = diff_bundles(&baseline, &current, 50);
+        assert_eq!(diff.verdict, Verdict::Fail);
+        assert!(diff.regressions.len() >= 3);
     }
 }

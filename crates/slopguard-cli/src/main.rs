@@ -1,6 +1,6 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
-use slopguard_core::{CheckReport, Config, EvidenceBundle, Verdict};
+use slopguard_core::{diff_bundles, CheckReport, Config, EvidenceBundle, Verdict};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -62,6 +62,15 @@ enum Commands {
         json: bool,
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+    /// Compara dois Evidence Bundles (baseline vs atual) para detectar regressoes
+    Diff {
+        baseline: PathBuf,
+        current: PathBuf,
+        #[arg(long, default_value_t = 50)]
+        max_latency_increase_pct: u64,
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -171,6 +180,37 @@ fn run(cli: Cli) -> Result<Verdict> {
             } else {
                 Verdict::Pass
             })
+        }
+        Commands::Diff {
+            baseline,
+            current,
+            max_latency_increase_pct,
+            json,
+        } => {
+            let base = EvidenceBundle::load(&baseline)?;
+            let curr = EvidenceBundle::load(&current)?;
+            let diff = diff_bundles(&base, &curr, max_latency_increase_pct);
+
+            if json {
+                println!("{}", serde_json::to_string_pretty(&diff)?);
+            } else {
+                println!("[DIFF: {:?}]", diff.verdict);
+                if diff.regressions.is_empty() {
+                    println!("  Nenhuma regressao detectada.");
+                } else {
+                    println!("  Regressoes:");
+                    for r in &diff.regressions {
+                        println!("    - {r}");
+                    }
+                }
+                if !diff.improvements.is_empty() {
+                    println!("  Melhorias:");
+                    for imp in &diff.improvements {
+                        println!("    + {imp}");
+                    }
+                }
+            }
+            Ok(diff.verdict)
         }
     }
 }

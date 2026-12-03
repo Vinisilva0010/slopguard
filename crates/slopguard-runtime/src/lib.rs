@@ -4,9 +4,20 @@ use slopguard_core::{
     Verdict,
 };
 use std::env;
+use std::io::Read;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::thread;
 use std::time::{Duration, Instant};
+
+enum ExecOutcome {
+    Finished {
+        code: i32,
+        stdout: String,
+        stderr: String,
+    },
+    TimedOut,
+}
 
 #[must_use]
 pub fn run_runtime_checks(root: &Path, config: &Config) -> CheckReport {
@@ -94,11 +105,36 @@ fn run_cli_invariant(
     }
 
     let started = Instant::now();
-    let first = execute_shell(root, &check.command);
+    let first = execute_shell_with_timeout(root, &check.command, check.timeout_ms);
     let duration_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
 
     let (code, stdout, stderr) = match first {
-        Ok(res) => res,
+        Ok(ExecOutcome::Finished {
+            code,
+            stdout,
+            stderr,
+        }) => (code, stdout, stderr),
+        Ok(ExecOutcome::TimedOut) => {
+            diagnostics.push(Diagnostic {
+                rule_id: check.id.clone(),
+                severity: Severity::Error,
+                location: format!("feature:{}", check.feature),
+                message: format!(
+                    "Comando excedeu o timeout de {}ms e foi encerrado.",
+                    check.timeout_ms
+                ),
+                fix_hint: "Verifique loops infinitos, deadlocks ou I/O bloqueante no comando."
+                    .to_string(),
+            });
+            return EvidenceItem {
+                id: check.id.clone(),
+                feature: check.feature.clone(),
+                kind: "cli".to_string(),
+                verdict: Verdict::Fail,
+                duration_ms,
+                summary: format!("Falhou: timeout ({}ms).", check.timeout_ms),
+            };
+        }
         Err(err) => {
             diagnostics.push(Diagnostic {
                 rule_id: check.id.clone(),
@@ -192,8 +228,12 @@ fn run_cli_invariant(
     }
 
     if check.idempotent && !failed {
-        match execute_shell(root, &check.command) {
-            Ok((code2, stdout2, _)) => {
+        match execute_shell_with_timeout(root, &check.command, check.timeout_ms) {
+            Ok(ExecOutcome::Finished {
+                code: code2,
+                stdout: stdout2,
+                ..
+            }) => {
                 if code2 != code || stdout2 != stdout {
                     failed = true;
                     diagnostics.push(Diagnostic {
@@ -204,6 +244,16 @@ fn run_cli_invariant(
                         fix_hint: "Remova estado mutavel oculto ou dependencia de ordem/timestamp na saida do comando.".to_string(),
                     });
                 }
+            }
+            Ok(ExecOutcome::TimedOut) => {
+                failed = true;
+                diagnostics.push(Diagnostic {
+                    rule_id: check.id.clone(),
+                    severity: Severity::Error,
+                    location: format!("feature:{}", check.feature),
+                    message: "Timeout na segunda execucao (teste de idempotencia).".to_string(),
+                    fix_hint: "Investigue locks ou recursos nao liberados entre execucoes.".to_string(),
+                });
             }
             Err(err) => {
                 failed = true;
@@ -347,16 +397,61 @@ fn run_http_invariant(
     }
 }
 
-fn execute_shell(root: &Path, command: &str) -> Result<(i32, String, String), std::io::Error> {
-    let output = Command::new("sh")
+fn execute_shell_with_timeout(
+    root: &Path,
+    command: &str,
+    timeout_ms: u64,
+) -> Result<ExecOutcome, std::io::Error> {
+    let mut child = Command::new("sh")
         .arg("-c")
         .arg(command)
         .current_dir(root)
-        .output()?;
-    let code = output.status.code().unwrap_or(-1);
-    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
-    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
-    Ok((code, stdout, stderr))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+
+    let stdout_handle = child.stdout.take().map(|mut reader| {
+        thread::spawn(move || {
+            let mut buf = Vec::new();
+            let _ = reader.read_to_end(&mut buf);
+            String::from_utf8_lossy(&buf).into_owned()
+        })
+    });
+
+    let stderr_handle = child.stderr.take().map(|mut reader| {
+        thread::spawn(move || {
+            let mut buf = Vec::new();
+            let _ = reader.read_to_end(&mut buf);
+            String::from_utf8_lossy(&buf).into_owned()
+        })
+    });
+
+    let started = Instant::now();
+    let deadline = Duration::from_millis(timeout_ms);
+
+    loop {
+        if let Some(status) = child.try_wait()? {
+            let stdout = stdout_handle
+                .and_then(|h| h.join().ok())
+                .unwrap_or_default();
+            let stderr = stderr_handle
+                .and_then(|h| h.join().ok())
+                .unwrap_or_default();
+            return Ok(ExecOutcome::Finished {
+                code: status.code().unwrap_or(-1),
+                stdout,
+                stderr,
+            });
+        }
+
+        if started.elapsed() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Ok(ExecOutcome::TimedOut);
+        }
+
+        thread::sleep(Duration::from_millis(20));
+    }
 }
 
 fn validate_json_keys(
@@ -410,9 +505,8 @@ fn truncate(s: &str, max_chars: usize) -> String {
 mod tests {
     use super::*;
     use slopguard_core::RuntimeConfig;
-    use std::io::{Read, Write};
+    use std::io::Write;
     use std::net::TcpListener;
-    use std::thread;
 
     #[test]
     fn cli_check_passes_with_json_and_idempotency() {
@@ -428,6 +522,7 @@ mod tests {
                     forbid_stderr_contains: vec!["panic".to_string()],
                     expect_json_keys: vec!["status".to_string(), "version".to_string()],
                     max_duration_ms: Some(5000),
+                    timeout_ms: 5000,
                     idempotent: true,
                 }],
                 http_checks: vec![],
@@ -454,6 +549,7 @@ mod tests {
                     forbid_stderr_contains: vec![],
                     expect_json_keys: vec![],
                     max_duration_ms: None,
+                    timeout_ms: 5000,
                     idempotent: false,
                 }],
                 http_checks: vec![],
@@ -479,6 +575,7 @@ mod tests {
                     forbid_stderr_contains: vec![],
                     expect_json_keys: vec![],
                     max_duration_ms: None,
+                    timeout_ms: 5000,
                     idempotent: false,
                 }],
                 http_checks: vec![],
@@ -489,6 +586,35 @@ mod tests {
         let report = run_runtime_checks(Path::new("."), &cfg);
         assert_eq!(report.verdict, Verdict::Fail);
         assert_eq!(report.diagnostics.len(), 2);
+    }
+
+    #[test]
+    fn cli_check_kills_hung_command_on_timeout() {
+        let cfg = Config {
+            runtime: RuntimeConfig {
+                checks: vec![RuntimeInvariant {
+                    id: "hung-cmd".to_string(),
+                    feature: "Timeout Guard".to_string(),
+                    command: "exec sleep 5".to_string(),
+                    require_env: vec![],
+                    expect_exit_code: 0,
+                    expect_stdout_contains: vec![],
+                    forbid_stderr_contains: vec![],
+                    expect_json_keys: vec![],
+                    max_duration_ms: None,
+                    timeout_ms: 150,
+                    idempotent: false,
+                }],
+                http_checks: vec![],
+            },
+            ..Config::default()
+        };
+
+        let started = Instant::now();
+        let report = run_runtime_checks(Path::new("."), &cfg);
+        assert_eq!(report.verdict, Verdict::Fail);
+        assert!(started.elapsed() < Duration::from_secs(2));
+        assert!(report.diagnostics[0].message.contains("timeout"));
     }
 
     #[test]
