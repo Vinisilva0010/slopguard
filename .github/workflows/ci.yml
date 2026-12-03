@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Strict Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Workspace Tests
+        run: cargo test --workspace
+      - name: Run Slopguard Self-Verification
+        run: cargo run --bin slopguard -- all
+      - name: Upload Evidence Bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slopguard-evidence
+          path: .slopguard/evidence/

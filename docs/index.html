@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slopguard — Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #161f32;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --heading: #f9fafb;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --pass: #10b981;
+      --pass-soft: rgba(16, 185, 129, 0.14);
+      --fail: #ef4444;
+      --fail-soft: rgba(239, 68, 68, 0.14);
+      --blocked: #f59e0b;
+      --blocked-soft: rgba(245, 158, 11, 0.14);
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --radius: 10px;
+      --sidebar-w: 260px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #334155;
+      --muted: #64748b;
+      --heading: #0f172a;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --pass: #059669;
+      --pass-soft: rgba(5, 150, 105, 0.12);
+      --fail: #dc2626;
+      --fail-soft: rgba(220, 38, 38, 0.12);
+      --blocked: #d97706;
+      --blocked-soft: rgba(217, 119, 6, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--heading);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pass);
+      box-shadow: 0 0 10px var(--pass);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--heading); }
+
+    .layout {
+      display: flex;
+      padding-top: 60px;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      overflow-y: auto;
+    }
+
+    .nav-group { margin-bottom: 22px; }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 8px;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 2px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      max-width: 900px;
+      padding: 44px 48px 96px;
+    }
+
+    section {
+      margin-bottom: 64px;
+      scroll-margin-top: 84px;
+    }
+
+    h1 {
+      font-size: 38px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--heading);
+      margin: 0 0 14px;
+    }
+
+    h2 {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      color: var(--heading);
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 17px;
+      color: var(--heading);
+      margin: 24px 0 8px;
+    }
+
+    p { margin: 0 0 16px; }
+    a { color: var(--accent); }
+
+    .lead {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 680px;
+      margin-bottom: 24px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.pass { background: var(--pass-soft); color: var(--pass); }
+    .pill.fail { background: var(--fail-soft); color: var(--fail); }
+    .pill.blocked { background: var(--blocked-soft); color: var(--blocked); }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      color: var(--heading);
+      font-size: 15px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 14px 0 20px;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--heading); border-color: var(--accent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--heading);
+      font-weight: 600;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .pyramid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .layer strong { color: var(--heading); }
+    .layer span { color: var(--muted); font-size: 13px; }
+    .layer.l1 { width: 100%; border-left: 4px solid var(--pass); }
+    .layer.l2 { width: 88%; border-left: 4px solid var(--accent); }
+    .layer.l3 { width: 76%; border-left: 4px solid var(--blocked); }
+    .layer.l4 { width: 64%; border-left: 4px solid var(--muted); }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .swatch {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .swatch-color {
+      height: 56px;
+      width: 100%;
+    }
+
+    .swatch-meta {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .swatch-meta strong { display: block; color: var(--heading); }
+    .swatch-meta code { font-size: 11.5px; }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .content { margin-left: 0; padding: 28px 20px 72px; }
+      .layer.l2, .layer.l3, .layer.l4 { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview">
+      <span class="brand-dot"></span>
+      <span>slopguard</span>
+      <span class="brand-tag">v0.1.0</span>
+    </a>
+    <div class="top-actions">
+      <a class="btn" href="https://github.com/Vinisilva0010/slopguard" target="_blank" rel="noreferrer">GitHub</a>
+      <button class="btn" id="theme-toggle" type="button">Light Mode</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-group">
+        <div class="nav-label">Getting Started</div>
+        <a class="nav-link active" href="#overview">Overview</a>
+        <a class="nav-link" href="#quickstart">60-Second Quickstart</a>
+        <a class="nav-link" href="#philosophy">The Trust Pyramid</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Reference</div>
+        <a class="nav-link" href="#commands">CLI Commands</a>
+        <a class="nav-link" href="#config">slopguard.toml</a>
+        <a class="nav-link" href="#verdicts">Verdicts &amp; Evidence</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Ecosystem</div>
+        <a class="nav-link" href="#agents">AI Agent Workflow</a>
+        <a class="nav-link" href="#design-system">Design System</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="overview">
+        <h1>Deterministic Guardrails for Agentic Codebases</h1>
+        <p class="lead">
+          <code>slopguard</code> is a fast, single-binary Rust tool that enforces architecture boundaries, blocks code slop, and verifies runtime invariants for CLIs and HTTP services — outputting verifiable evidence for every change.
+        </p>
+        <div class="pill-row">
+          <span class="pill pass">PASS · exit 0</span>
+          <span class="pill fail">FAIL · exit 1</span>
+          <span class="pill blocked">BLOCKED · exit 2</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4>Architecture Graph</h4>
+            <p>Prevent forbidden imports across layers, crates, and directories in Rust, TypeScript, JS, Python, and Go.</p>
+          </div>
+          <div class="card">
+            <h4>Zero Slop Tolerance</h4>
+            <p>Ban risky patterns and workaround comments (<code>TODO</code>, <code>hack</code>, <code>quick fix</code>) with actionable root-cause hints.</p>
+          </div>
+          <div class="card">
+            <h4>Runtime Invariants</h4>
+            <p>Execute real CLI commands and HTTP endpoints to verify exit codes, JSON contracts, latency, and idempotency.</p>
+          </div>
+          <div class="card">
+            <h4>Evidence Bundles</h4>
+            <p>Generate <code>evidence.json</code> and PR-ready <code>evidence.md</code> so reviews focus on proof, not guesswork.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2>60-Second Quickstart</h2>
+        <p>Build the binary once with Cargo, initialize a config file, and verify your repository in three commands:</p>
+
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code># 1. Install slopguard from source
+git clone https://github.com/Vinisilva0010/slopguard.git
+cd slopguard
+cargo install --path crates/slopguard-cli
+
+# 2. Create a starter slopguard.toml in your project
+slopguard init
+
+# 3. Run static + runtime checks and build the Evidence Bundle
+slopguard all</code></pre>
+        </div>
+
+        <div class="callout">
+          <strong>Zero external runtime required:</strong> <code>slopguard</code> compiles to a single native binary with no Node.js, Python, or Docker dependency to execute.
+        </div>
+      </section>
+
+      <section id="philosophy">
+        <h2>The Trust Pyramid</h2>
+        <p>
+          Inspired by the <em>All Code Is Slop</em> engineering approach, <code>slopguard</code> moves trust out of long prompt files and into deterministic layers that execute the same way every time:
+        </p>
+
+        <div class="pyramid">
+          <div class="layer l1">
+            <strong>1. Deterministic Code &amp; Static Checks</strong>
+            <span>Architecture boundaries, compiler lints, banned patterns</span>
+          </div>
+          <div class="layer l2">
+            <strong>2. Runtime Verification</strong>
+            <span>Real CLI &amp; HTTP execution, JSON contracts, latency, idempotency</span>
+          </div>
+          <div class="layer l3">
+            <strong>3. Structured Evidence</strong>
+            <span>Machine-readable JSON + PR Markdown proof</span>
+          </div>
+          <div class="layer l4">
+            <strong>4. Thin Prose (AGENTS.md)</strong>
+            <span>Judgment calls only — never repeat rules that belong in code</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="commands">
+        <h2>CLI Commands</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Purpose</th>
+              <th>Useful Flags</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>slopguard init</code></td>
+              <td>Creates a documented <code>slopguard.toml</code> template.</td>
+              <td><code>--force</code></td>
+            </tr>
+            <tr>
+              <td><code>slopguard check</code></td>
+              <td>Runs architecture boundaries, banned patterns, and comment-slop checks.</td>
+              <td><code>--config</code>, <code>--json</code></td>
+            </tr>
+            <tr>
+              <td><code>slopguard verify</code></td>
+              <td>Executes CLI and HTTP runtime invariants.</td>
+              <td><code>--config</code>, <code>--json</code></td>
+            </tr>
+            <tr>
+              <td><code>slopguard all</code></td>
+              <td>Runs both suites and writes <code>evidence.json</code> + <code>evidence.md</code>.</td>
+              <td><code>--evidence-dir</code>, <code>--json</code></td>
+            </tr>
+            <tr>
+              <td><code>slopguard map</code></td>
+              <td>Prints a compact Architecture &amp; Feature Map for humans and agents.</td>
+              <td><code>--config</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="config">
+        <h2><code>slopguard.toml</code> Reference</h2>
+        <p>Everything lives in one readable file at the root of your repository. Include only the sections you need.</p>
+
+        <h3>1. Architecture Boundaries</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>[[architecture.rules]]
+id = "domain-no-infra"
+from = "src/domain"
+forbid_import = "infrastructure"
+fix_hint = "Keep domain pure; invert the dependency using a trait or interface."</code></pre>
+        </div>
+
+        <h3>2. Slop &amp; Banned Patterns</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>[slop]
+max_comment_ratio = 0.25
+forbid_workaround_comments = true
+
+[[slop.banned_patterns]]
+id = "no-unwrap"
+pattern = ".unwrap()"
+is_regex = false
+include_extensions = ["rs"]
+exclude_files = ["src/tests_helper.rs"]
+message = "Avoid .unwrap() in production code."
+fix_hint = "Propagate errors with '?' or handle Option/Result explicitly."</code></pre>
+        </div>
+
+        <h3>3. Runtime Invariants (CLI &amp; HTTP)</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>[[runtime.checks]]
+id = "cli-status-json"
+feature = "Status Command"
+command = "cargo run --quiet -- status --json"
+require_env = []
+expect_exit_code = 0
+expect_stdout_contains = ["ok"]
+forbid_stderr_contains = ["panicked at"]
+expect_json_keys = ["status", "version"]
+max_duration_ms = 5000
+idempotent = true
+
+[[runtime.http_checks]]
+id = "api-health"
+feature = "Health Endpoint"
+url = "http://127.0.0.1:8080/health"
+method = "GET"
+expect_status = 200
+expect_body_contains = ["healthy"]
+expect_json_keys = ["healthy"]
+max_duration_ms = 500
+timeout_ms = 3000</code></pre>
+        </div>
+      </section>
+
+      <section id="verdicts">
+        <h2>Honest Verdicts &amp; Evidence Bundles</h2>
+        <p>
+          Never confuse a missing environment variable or offline local server with a passing build — or with a code bug. <code>slopguard</code> reports three distinct states:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Verdict</th>
+              <th>Exit Code</th>
+              <th>When it happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pass">PASS</span></td>
+              <td><code>0</code></td>
+              <td>All static rules and runtime checks passed.</td>
+            </tr>
+            <tr>
+              <td><span class="pill fail">FAIL</span></td>
+              <td><code>1</code></td>
+              <td>A boundary, pattern, comment rule, or runtime invariant failed.</td>
+            </tr>
+            <tr>
+              <td><span class="pill blocked">BLOCKED</span></td>
+              <td><code>2</code></td>
+              <td>A required env var is missing, an HTTP service is unreachable, or no runtime checks exist yet.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Running <code>slopguard all</code> saves both files automatically:</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>.slopguard/evidence/evidence.json   # Structured data for CI and AI agents
+.slopguard/evidence/evidence.md     # Clean Markdown table ready to paste into PRs</code></pre>
+        </div>
+      </section>
+
+      <section id="agents">
+        <h2>AI Agent Workflow</h2>
+        <p>
+          Drop a short <code>AGENTS.md</code> in your repository so any coding agent (Cursor, Claude Code, Codex, Grok Bot) runs the exact same verification loop:
+        </p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>1. Run `slopguard map` before editing to learn architecture boundaries and features.
+2. Implement the change cleanly without workaround comments.
+3. Run `slopguard all` and fix every diagnostic using its `fix_hint`.
+4. Attach `.slopguard/evidence/evidence.md` to the Pull Request.</code></pre>
+        </div>
+      </section>
+
+      <section id="design-system">
+        <h2>Design System — Industrial Verification</h2>
+        <p>
+          Both this documentation site and the repository <code>README.md</code> share one strict visual language: high-contrast dark surfaces, monospaced technical precision, and semantic status colors aligned directly with exit codes.
+        </p>
+
+        <h3>Color Tokens</h3>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-color" style="background:#0B0F19;"></div>
+            <div class="swatch-meta"><strong>Canvas Dark</strong><code>#0B0F19</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#111827;"></div>
+            <div class="swatch-meta"><strong>Surface Elevated</strong><code>#111827</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#38BDF8;"></div>
+            <div class="swatch-meta"><strong>Accent Signal</strong><code>#38BDF8</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#10B981;"></div>
+            <div class="swatch-meta"><strong>Status PASS</strong><code>#10B981</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#EF4444;"></div>
+            <div class="swatch-meta"><strong>Status FAIL</strong><code>#EF4444</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#F59E0B;"></div>
+            <div class="swatch-meta"><strong>Status BLOCKED</strong><code>#F59E0B</code></div>
+          </div>
+        </div>
+
+        <h3>Typography &amp; Status Components</h3>
+        <div class="card">
+          <p style="margin-bottom:10px;"><strong>UI Font:</strong> <code>Inter, system-ui, sans-serif</code> — clean hierarchy for prose and navigation.</p>
+          <p style="margin-bottom:14px;"><strong>Code Font:</strong> <code>JetBrains Mono, ui-monospace, monospace</code> — exact alignment for CLI flags, TOML keys, and exit codes.</p>
+          <div class="pill-row" style="margin-bottom:0;">
+            <span class="pill pass">PASS · 0</span>
+            <span class="pill fail">FAIL · 1</span>
+            <span class="pill blocked">BLOCKED · 2</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    toggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      toggle.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.parentElement.querySelector('code').innerText;
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+        } catch {
+          btn.textContent = 'Failed';
+        }
+      });
+    });
+
+    const links = Array.from(document.querySelectorAll('.nav-link'));
+    const sections = links.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach((s) => observer.observe(s));
+  </script>
+</body>
+</html>
