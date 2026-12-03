@@ -1,0 +1,27 @@
+[project]
+name = "slopguard"
+ignore_dirs = [".git", "target", "node_modules", "dist", ".slopguard"]
+
+[[architecture.rules]]
+id = "arch-core-pure"
+from = "crates/slopguard-core"
+forbid_import = "slopguard_cli"
+fix_hint = "Mova tipos compartilhados para slopguard-core; o core nao pode depender da camada de CLI."
+
+[slop]
+max_comment_ratio = 0.25
+
+[[slop.banned_patterns]]
+id = "no-unwrap-in-prod"
+pattern = ".unwrap()"
+include_extensions = ["rs"]
+message = "Uso de .unwrap() proibido em codigo de producao."
+fix_hint = "Propague o erro com '?' ou trate explicitamente com match / ok_or."
+
+[[runtime.checks]]
+id = "cli-help-works"
+feature = "CLI Help"
+command = "cargo run --quiet -- --help"
+expect_exit_code = 0
+expect_stdout_contains = ["slopguard"]
+max_duration_ms = 10000

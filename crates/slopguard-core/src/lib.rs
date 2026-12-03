@@ -1,0 +1,220 @@
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::Path;
+use thiserror::Error;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum Verdict {
+    Pass,
+    Fail,
+    Blocked,
+}
+
+impl Verdict {
+    #[must_use]
+    pub fn exit_code(self) -> u8 {
+        match self {
+            Self::Pass => 0,
+            Self::Fail => 1,
+            Self::Blocked => 2,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Severity {
+    Error,
+    Warning,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Diagnostic {
+    pub rule_id: String,
+    pub severity: Severity,
+    pub location: String,
+    pub message: String,
+    pub fix_hint: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckReport {
+    pub suite: String,
+    pub verdict: Verdict,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+#[derive(Debug, Error)]
+pub enum CoreError {
+    #[error("nao foi possivel ler o arquivo de configuracao '{path}': {source}")]
+    ReadConfig {
+        path: String,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("slopguard.toml invalido: {0}")]
+    ParseConfig(#[from] toml::de::Error),
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Config {
+    #[serde(default)]
+    pub project: ProjectConfig,
+    #[serde(default)]
+    pub architecture: ArchitectureConfig,
+    #[serde(default)]
+    pub slop: SlopConfig,
+    #[serde(default)]
+    pub runtime: RuntimeConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProjectConfig {
+    #[serde(default = "default_project_name")]
+    pub name: String,
+    #[serde(default = "default_ignore_dirs")]
+    pub ignore_dirs: Vec<String>,
+}
+
+impl Default for ProjectConfig {
+    fn default() -> Self {
+        Self {
+            name: default_project_name(),
+            ignore_dirs: default_ignore_dirs(),
+        }
+    }
+}
+
+fn default_project_name() -> String {
+    "meu-projeto".to_string()
+}
+
+fn default_ignore_dirs() -> Vec<String> {
+    vec![
+        ".git".to_string(),
+        "target".to_string(),
+        "node_modules".to_string(),
+        "dist".to_string(),
+        ".slopguard".to_string(),
+    ]
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ArchitectureConfig {
+    #[serde(default)]
+    pub rules: Vec<BoundaryRule>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BoundaryRule {
+    pub id: String,
+    pub from: String,
+    pub forbid_import: String,
+    pub fix_hint: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SlopConfig {
+    #[serde(default)]
+    pub max_comment_ratio: Option<f32>,
+    #[serde(default)]
+    pub banned_patterns: Vec<BannedPattern>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BannedPattern {
+    pub id: String,
+    pub pattern: String,
+    #[serde(default)]
+    pub include_extensions: Vec<String>,
+    pub message: String,
+    pub fix_hint: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RuntimeConfig {
+    #[serde(default)]
+    pub checks: Vec<RuntimeInvariant>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RuntimeInvariant {
+    pub id: String,
+    pub feature: String,
+    pub command: String,
+    #[serde(default)]
+    pub expect_exit_code: i32,
+    #[serde(default)]
+    pub expect_stdout_contains: Vec<String>,
+    #[serde(default)]
+    pub max_duration_ms: Option<u64>,
+}
+
+impl Config {
+    pub fn load(path: &Path) -> Result<Self, CoreError> {
+        let raw = fs::read_to_string(path).map_err(|source| CoreError::ReadConfig {
+            path: path.display().to_string(),
+            source,
+        })?;
+        let parsed: Self = toml::from_str(&raw)?;
+        Ok(parsed)
+    }
+
+    #[must_use]
+    pub fn default_template(project_name: &str) -> String {
+        format!(
+            r#"[project]
+name = "{project_name}"
+ignore_dirs = [".git", "target", "node_modules", "dist", ".slopguard"]
+
+[[architecture.rules]]
+id = "arch-core-pure"
+from = "crates/slopguard-core"
+forbid_import = "slopguard_cli"
+fix_hint = "Mova tipos compartilhados para slopguard-core; o core nao pode depender da camada de CLI."
+
+[slop]
+max_comment_ratio = 0.25
+
+[[slop.banned_patterns]]
+id = "no-unwrap-in-prod"
+pattern = ".unwrap()"
+include_extensions = ["rs"]
+message = "Uso de .unwrap() proibido em codigo de producao."
+fix_hint = "Propague o erro com '?' ou trate explicitamente com match / ok_or."
+
+[[runtime.checks]]
+id = "cli-help-works"
+feature = "CLI Help"
+command = "cargo run --quiet -- --help"
+expect_exit_code = 0
+expect_stdout_contains = ["slopguard"]
+max_duration_ms = 10000
+"#
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_template_is_valid_toml() -> Result<(), Box<dyn std::error::Error>> {
+        let content = Config::default_template("demo");
+        let parsed: Config = toml::from_str(&content)?;
+        assert_eq!(parsed.project.name, "demo");
+        assert_eq!(parsed.architecture.rules.len(), 1);
+        assert_eq!(parsed.slop.banned_patterns.len(), 1);
+        assert_eq!(parsed.runtime.checks.len(), 1);
+        Ok(())
+    }
+
+    #[test]
+    fn verdict_exit_codes_are_deterministic() {
+        assert_eq!(Verdict::Pass.exit_code(), 0);
+        assert_eq!(Verdict::Fail.exit_code(), 1);
+        assert_eq!(Verdict::Blocked.exit_code(), 2);
+    }
+}
