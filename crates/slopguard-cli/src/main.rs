@@ -1,6 +1,6 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
-use slopguard_core::{CheckReport, Config, Verdict};
+use slopguard_core::{CheckReport, Config, EvidenceBundle, Verdict};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -37,6 +37,20 @@ enum Commands {
         config: PathBuf,
         #[arg(long)]
         json: bool,
+    },
+    /// Executa todas as suites (check + verify) e gera Evidence Bundle em JSON e Markdown
+    All {
+        #[arg(short, long, default_value = "slopguard.toml")]
+        config: PathBuf,
+        #[arg(long, default_value = ".slopguard/evidence")]
+        evidence_dir: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Exibe o Mapa de Arquitetura e Feature Map enxuto para humanos e agentes
+    Map {
+        #[arg(short, long, default_value = "slopguard.toml")]
+        config: PathBuf,
     },
 }
 
@@ -79,6 +93,42 @@ fn run(cli: Cli) -> Result<Verdict> {
             print_report(&report, json)?;
             Ok(report.verdict)
         }
+        Commands::All {
+            config,
+            evidence_dir,
+            json,
+        } => {
+            let cfg = Config::load(&config)?;
+            let root = Path::new(".");
+            let arch_report = slopguard_arch::run_arch_checks(root, &cfg);
+            let runtime_report = slopguard_runtime::run_runtime_checks(root, &cfg);
+            let bundle = EvidenceBundle::from_reports(
+                cfg.project.name.clone(),
+                vec![arch_report, runtime_report],
+            );
+            let (json_path, md_path) = bundle.write_to_dir(&evidence_dir)?;
+
+            if json {
+                println!("{}", serde_json::to_string_pretty(&bundle)?);
+            } else {
+                println!(
+                    "[FINAL: {:?}] projeto: {}",
+                    bundle.verdict, bundle.project
+                );
+                for report in &bundle.reports {
+                    print_report(report, false)?;
+                }
+                println!("Evidencias geradas:");
+                println!("  - JSON: {}", json_path.display());
+                println!("  - Markdown (PR): {}", md_path.display());
+            }
+            Ok(bundle.verdict)
+        }
+        Commands::Map { config } => {
+            let cfg = Config::load(&config)?;
+            print_feature_map(&cfg);
+            Ok(Verdict::Pass)
+        }
     }
 }
 
@@ -100,4 +150,30 @@ fn print_report(report: &CheckReport, as_json: bool) -> Result<()> {
         println!("    como corrigir: {}", diag.fix_hint);
     }
     Ok(())
+}
+
+fn print_feature_map(cfg: &Config) {
+    println!("=== Feature Map & Arquitetura: {} ===", cfg.project.name);
+    println!("\nFronteiras arquiteturais ({}):", cfg.architecture.rules.len());
+    for rule in &cfg.architecture.rules {
+        println!(
+            "  - [{}] '{}' NAO pode importar '{}'",
+            rule.id, rule.from, rule.forbid_import
+        );
+    }
+    println!("\nPadroes banidos ({}):", cfg.slop.banned_patterns.len());
+    for pat in &cfg.slop.banned_patterns {
+        println!("  - [{}] '{}' -> {}", pat.id, pat.pattern, pat.message);
+    }
+    println!("\nInvariantes de CLI ({}):", cfg.runtime.checks.len());
+    for check in &cfg.runtime.checks {
+        println!("  - [{}] {} -> `{}`", check.id, check.feature, check.command);
+    }
+    println!("\nInvariantes HTTP ({}):", cfg.runtime.http_checks.len());
+    for check in &cfg.runtime.http_checks {
+        println!(
+            "  - [{}] {} -> {} {} (esperado {})",
+            check.id, check.feature, check.method, check.url, check.expect_status
+        );
+    }
 }

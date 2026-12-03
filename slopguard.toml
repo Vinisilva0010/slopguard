@@ -48,3 +48,12 @@ command = "cargo run --quiet -- check --json"
 expect_exit_code = 0
 expect_json_keys = ["suite", "verdict", "diagnostics", "evidence"]
 max_duration_ms = 15000
+
+[[runtime.checks]]
+id = "feature-map-works"
+feature = "Mapa de Arquitetura e Features"
+command = "cargo run --quiet -- map"
+expect_exit_code = 0
+expect_stdout_contains = ["Feature Map"]
+max_duration_ms = 15000
+idempotent = true

@@ -1,3 +1,7 @@
+pub mod evidence;
+
+pub use evidence::EvidenceBundle;
+
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
@@ -67,6 +71,14 @@ pub enum CoreError {
     },
     #[error("slopguard.toml invalido: {0}")]
     ParseConfig(#[from] toml::de::Error),
+    #[error("nao foi possivel gravar evidencia em '{path}': {source}")]
+    WriteEvidence {
+        path: String,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("erro ao serializar evidencia em JSON: {0}")]
+    SerializeEvidence(#[from] serde_json::Error),
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -287,6 +299,15 @@ command = "cargo run --quiet -- check --json"
 expect_exit_code = 0
 expect_json_keys = ["suite", "verdict", "diagnostics", "evidence"]
 max_duration_ms = 15000
+
+[[runtime.checks]]
+id = "feature-map-works"
+feature = "Mapa de Arquitetura e Features"
+command = "cargo run --quiet -- map"
+expect_exit_code = 0
+expect_stdout_contains = ["Feature Map"]
+max_duration_ms = 15000
+idempotent = true
 "#
         )
     }
@@ -304,7 +325,7 @@ mod tests {
         assert_eq!(parsed.architecture.rules.len(), 3);
         assert!(parsed.slop.forbid_workaround_comments);
         assert_eq!(parsed.slop.banned_patterns.len(), 1);
-        assert_eq!(parsed.runtime.checks.len(), 2);
+        assert_eq!(parsed.runtime.checks.len(), 3);
         Ok(())
     }
 
@@ -313,5 +334,42 @@ mod tests {
         assert_eq!(Verdict::Pass.exit_code(), 0);
         assert_eq!(Verdict::Fail.exit_code(), 1);
         assert_eq!(Verdict::Blocked.exit_code(), 2);
+    }
+
+    #[test]
+    fn evidence_bundle_precedence_and_markdown() {
+        let pass_report = CheckReport {
+            suite: "architecture-and-slop".to_string(),
+            verdict: Verdict::Pass,
+            diagnostics: vec![],
+            evidence: vec![],
+        };
+        let blocked_report = CheckReport {
+            suite: "runtime-invariants".to_string(),
+            verdict: Verdict::Blocked,
+            diagnostics: vec![Diagnostic {
+                rule_id: "db-check".to_string(),
+                severity: Severity::Warning,
+                location: "feature:DB".to_string(),
+                message: "DATABASE_URL ausente.".to_string(),
+                fix_hint: "Exporte DATABASE_URL.".to_string(),
+            }],
+            evidence: vec![EvidenceItem {
+                id: "db-check".to_string(),
+                feature: "DB".to_string(),
+                kind: "cli".to_string(),
+                verdict: Verdict::Blocked,
+                duration_ms: 0,
+                summary: "Bloqueado.".to_string(),
+            }],
+        };
+
+        let bundle = EvidenceBundle::from_reports("demo", vec![pass_report, blocked_report]);
+        assert_eq!(bundle.verdict, Verdict::Blocked);
+
+        let md = bundle.to_markdown();
+        assert!(md.contains("# Evidence Bundle — demo"));
+        assert!(md.contains("Exporte DATABASE_URL."));
+        assert!(md.contains("| `db-check` | DB |"));
     }
 }
