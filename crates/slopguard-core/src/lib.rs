@@ -100,6 +100,10 @@ fn default_ignore_dirs() -> Vec<String> {
     ]
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ArchitectureConfig {
     #[serde(default)]
@@ -114,12 +118,24 @@ pub struct BoundaryRule {
     pub fix_hint: String,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SlopConfig {
     #[serde(default)]
     pub max_comment_ratio: Option<f32>,
+    #[serde(default = "default_true")]
+    pub forbid_workaround_comments: bool,
     #[serde(default)]
     pub banned_patterns: Vec<BannedPattern>,
+}
+
+impl Default for SlopConfig {
+    fn default() -> Self {
+        Self {
+            max_comment_ratio: None,
+            forbid_workaround_comments: true,
+            banned_patterns: Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -127,7 +143,11 @@ pub struct BannedPattern {
     pub id: String,
     pub pattern: String,
     #[serde(default)]
+    pub is_regex: bool,
+    #[serde(default)]
     pub include_extensions: Vec<String>,
+    #[serde(default)]
+    pub exclude_files: Vec<String>,
     pub message: String,
     pub fix_hint: String,
 }
@@ -169,18 +189,32 @@ name = "{project_name}"
 ignore_dirs = [".git", "target", "node_modules", "dist", ".slopguard"]
 
 [[architecture.rules]]
-id = "arch-core-pure"
+id = "arch-core-no-cli"
 from = "crates/slopguard-core"
-forbid_import = "slopguard_cli"
+forbid_import = "slopguard-cli"
 fix_hint = "Mova tipos compartilhados para slopguard-core; o core nao pode depender da camada de CLI."
+
+[[architecture.rules]]
+id = "arch-arch-no-runtime"
+from = "crates/slopguard-arch"
+forbid_import = "slopguard-runtime"
+fix_hint = "Mantenha analise estatica e verificacao em runtime desacopladas; compartilhe contratos via slopguard-core."
+
+[[architecture.rules]]
+id = "arch-runtime-no-arch"
+from = "crates/slopguard-runtime"
+forbid_import = "slopguard-arch"
+fix_hint = "Mantenha verificacao em runtime independente do motor estatico; compartilhe contratos via slopguard-core."
 
 [slop]
 max_comment_ratio = 0.25
+forbid_workaround_comments = true
 
 [[slop.banned_patterns]]
 id = "no-unwrap-in-prod"
 pattern = ".unwrap()"
 include_extensions = ["rs"]
+exclude_files = ["crates/slopguard-core/src/lib.rs", "crates/slopguard-arch/src/lib.rs"]
 message = "Uso de .unwrap() proibido em codigo de producao."
 fix_hint = "Propague o erro com '?' ou trate explicitamente com match / ok_or."
 
@@ -205,7 +239,8 @@ mod tests {
         let content = Config::default_template("demo");
         let parsed: Config = toml::from_str(&content)?;
         assert_eq!(parsed.project.name, "demo");
-        assert_eq!(parsed.architecture.rules.len(), 1);
+        assert_eq!(parsed.architecture.rules.len(), 3);
+        assert!(parsed.slop.forbid_workaround_comments);
         assert_eq!(parsed.slop.banned_patterns.len(), 1);
         assert_eq!(parsed.runtime.checks.len(), 1);
         Ok(())

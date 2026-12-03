@@ -8,4 +8,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+regex.workspace = true
 slopguard-core = { path = "../slopguard-core" }
+walkdir.workspace = true
