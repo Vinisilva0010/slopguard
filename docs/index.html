@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slopguard v0.4.0 — Documentation</title>
+  <title>slopguard — Documentation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -27,7 +27,7 @@
       --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       --radius: 10px;
-      --sidebar-w: 260px;
+      --sidebar-w: 250px;
     }
 
     [data-theme="light"] {
@@ -55,14 +55,14 @@
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.7;
       font-size: 15px;
     }
 
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
-      height: 60px;
+      height: 58px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -79,15 +79,6 @@
       font-weight: 700;
       color: var(--heading);
       text-decoration: none;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--pass);
-      box-shadow: 0 0 10px var(--pass);
     }
 
     .brand-tag {
@@ -97,59 +88,55 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-weight: 500;
     }
 
-    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
 
     .btn {
       font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 500;
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       cursor: pointer;
       text-decoration: none;
-      transition: border-color 0.15s ease, color 0.15s ease;
     }
     .btn:hover { border-color: var(--accent); color: var(--heading); }
 
-    .layout { display: flex; padding-top: 60px; min-height: 100vh; }
+    .layout { display: flex; padding-top: 58px; min-height: 100vh; }
 
     .sidebar {
       position: fixed;
-      top: 60px; bottom: 0; left: 0;
+      top: 58px; bottom: 0; left: 0;
       width: var(--sidebar-w);
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 24px 16px;
+      padding: 22px 14px;
       overflow-y: auto;
     }
 
-    .nav-group { margin-bottom: 22px; }
-
+    .nav-group { margin-bottom: 20px; }
     .nav-label {
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      padding: 0 10px 8px;
+      padding: 0 10px 6px;
     }
 
     .nav-link {
       display: block;
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: 7px;
       color: var(--muted);
       text-decoration: none;
       font-size: 14px;
       font-weight: 500;
       margin-bottom: 2px;
-      transition: background 0.15s ease, color 0.15s ease;
     }
     .nav-link:hover, .nav-link.active {
       background: var(--accent-soft);
@@ -159,85 +146,65 @@
     .content {
       margin-left: var(--sidebar-w);
       flex: 1;
-      max-width: 900px;
-      padding: 44px 48px 96px;
+      max-width: 880px;
+      padding: 40px 44px 96px;
     }
 
-    section { margin-bottom: 64px; scroll-margin-top: 84px; }
+    section { margin-bottom: 58px; scroll-margin-top: 80px; }
 
     h1 {
-      font-size: 38px;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
+      font-size: 34px;
+      line-height: 1.2;
       color: var(--heading);
-      margin: 0 0 14px;
+      margin: 0 0 12px;
     }
 
     h2 {
-      font-size: 24px;
-      letter-spacing: -0.02em;
+      font-size: 22px;
       color: var(--heading);
       margin: 0 0 14px;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
 
-    h3 { font-size: 17px; color: var(--heading); margin: 24px 0 8px; }
-    p { margin: 0 0 16px; }
+    h3 { font-size: 16.5px; color: var(--heading); margin: 22px 0 8px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
     a { color: var(--accent); }
 
-    .lead { font-size: 17px; color: var(--muted); max-width: 680px; margin-bottom: 24px; }
-
-    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .lead { font-size: 16px; color: var(--muted); margin-bottom: 20px; }
 
     .pill {
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-block;
     }
     .pill.pass { background: var(--pass-soft); color: var(--pass); }
     .pill.fail { background: var(--fail-soft); color: var(--fail); }
     .pill.blocked { background: var(--blocked-soft); color: var(--blocked); }
 
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin: 20px 0;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-    }
-    .card h4 { margin: 0 0 6px; color: var(--heading); font-size: 15px; }
-    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-    .callout {
+    .note {
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 3px solid var(--accent);
       border-radius: var(--radius);
-      padding: 16px 18px;
-      margin: 20px 0;
+      padding: 14px 16px;
+      margin: 16px 0;
       font-size: 14px;
     }
 
-    .code-wrap { position: relative; margin: 14px 0 20px; }
+    .code-wrap { position: relative; margin: 12px 0 18px; }
 
     pre {
       margin: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 15px 16px;
       overflow-x: auto;
       font-family: var(--font-mono);
       font-size: 13px;
@@ -256,11 +223,11 @@
 
     .copy-btn {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 8px;
+      right: 8px;
       font-family: var(--font-mono);
       font-size: 11px;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -272,112 +239,48 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 16px 0 24px;
+      margin: 14px 0 22px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
       font-size: 14px;
     }
-
-    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
-    th {
-      background: var(--surface-2);
-      color: var(--heading);
-      font-weight: 600;
-      font-size: 12.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    th, td { text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); color: var(--heading); font-weight: 600; font-size: 12.5px; }
     tr:last-child td { border-bottom: none; }
-
-    .pyramid { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
-
-    .layer {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-    }
-    .layer strong { color: var(--heading); }
-    .layer span { color: var(--muted); font-size: 13px; }
-    .layer.l1 { width: 100%; border-left: 4px solid var(--pass); }
-    .layer.l2 { width: 88%; border-left: 4px solid var(--accent); }
-    .layer.l3 { width: 76%; border-left: 4px solid var(--blocked); }
-    .layer.l4 { width: 64%; border-left: 4px solid var(--muted); }
 
     .arch-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      margin: 18px 0 24px;
+      padding: 18px;
+      margin: 16px 0 22px;
     }
-
-    .arch-row {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
+    .arch-row { display: flex; gap: 14px; flex-wrap: wrap; }
     .arch-node {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 16px;
-      min-width: 210px;
+      padding: 12px 14px;
       flex: 1;
-      text-align: center;
+      min-width: 200px;
     }
-
-    .arch-node.core { border-color: var(--pass); }
     .arch-node.cli { border-color: var(--accent); }
-    .arch-node strong { display: block; color: var(--heading); font-family: var(--font-mono); font-size: 13.5px; }
-    .arch-node span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
-
-    .arch-arrow {
-      text-align: center;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      padding: 8px 0;
-    }
-
-    .flow-list {
-      list-style: none;
-      padding: 0;
-      margin: 16px 0 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .flow-list li {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 14px;
-    }
-    .flow-list strong { color: var(--heading); }
+    .arch-node.core { border-color: var(--pass); }
+    .arch-node strong { display: block; font-family: var(--font-mono); color: var(--heading); font-size: 13.5px; margin-bottom: 4px; }
+    .arch-node span { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .arch-arrow { text-align: center; color: var(--muted); font-family: var(--font-mono); font-size: 12.5px; padding: 8px 0; }
 
     @media (max-width: 860px) {
       .sidebar { display: none; }
-      .content { margin-left: 0; padding: 28px 20px 72px; }
-      .layer.l2, .layer.l3, .layer.l4 { width: 100%; }
+      .content { margin-left: 0; padding: 24px 18px 64px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#overview">
-      <span class="brand-dot"></span>
+    <a class="brand" href="#what-it-is">
       <span>slopguard</span>
       <span class="brand-tag">v0.4.0</span>
     </a>
@@ -391,274 +294,173 @@
   <div class="layout">
     <aside class="sidebar">
       <div class="nav-group">
-        <div class="nav-label">Getting Started</div>
-        <a class="nav-link active" href="#overview">Overview</a>
-        <a class="nav-link" href="#quickstart">60-Second Quickstart</a>
-        <a class="nav-link" href="#philosophy">The Trust Pyramid</a>
+        <div class="nav-label">Basics</div>
+        <a class="nav-link active" href="#what-it-is">What slopguard does</a>
+        <a class="nav-link" href="#install">1. Install</a>
+        <a class="nav-link" href="#walkthrough">2. Step-by-Step Example</a>
       </div>
       <div class="nav-group">
-        <div class="nav-label">Architecture</div>
-        <a class="nav-link" href="#system-design">System Design</a>
-        <a class="nav-link" href="#verdicts">Verdicts, Diff &amp; Evidence</a>
+        <div class="nav-label">Usage</div>
+        <a class="nav-link" href="#commands">3. Commands</a>
+        <a class="nav-link" href="#config">4. slopguard.toml Guide</a>
+        <a class="nav-link" href="#verdicts">5. Exit Codes &amp; Diff</a>
       </div>
       <div class="nav-group">
-        <div class="nav-label">Reference</div>
-        <a class="nav-link" href="#commands">CLI Commands</a>
-        <a class="nav-link" href="#config">slopguard.toml</a>
-        <a class="nav-link" href="#agents">AI Agent Skill</a>
+        <div class="nav-label">Internals</div>
+        <a class="nav-link" href="#system-design">6. System Design</a>
+        <a class="nav-link" href="#agents">7. Using with AI Agents</a>
       </div>
     </aside>
 
     <main class="content">
-      <section id="overview">
-        <h1>Deterministic Guardrails for Agentic Codebases</h1>
+      <section id="what-it-is">
+        <h1>slopguard Documentation</h1>
         <p class="lead">
-          <code>slopguard</code> is a fast, single-binary Rust tool that enforces architecture boundaries, generates live dependency graphs, blocks code slop, and verifies runtime invariants for CLIs and HTTP services — with verifiable PR evidence.
+          <code>slopguard</code> is a single-binary Rust CLI that checks your codebase against rules written in one file: <code>slopguard.toml</code>.
         </p>
-        <div class="pill-row">
-          <span class="pill pass">PASS · exit 0</span>
-          <span class="pill fail">FAIL · exit 1</span>
-          <span class="pill blocked">BLOCKED · exit 2</span>
-        </div>
-
-        <div class="card-grid">
-          <div class="card">
-            <h4>Architecture Graph</h4>
-            <p>Block forbidden imports and export ASCII, Mermaid, or JSON graphs across Rust, TS/JS, Python, and Go.</p>
-          </div>
-          <div class="card">
-            <h4>Zero Slop Tolerance</h4>
-            <p>Ban risky patterns and workaround comments (<code>TODO</code>, <code>hack</code>, <code>quick fix</code>) with root-cause hints.</p>
-          </div>
-          <div class="card">
-            <h4>Runtime Invariants</h4>
-            <p>Verify real CLI and HTTP behavior: exit codes, JSON keys, timeouts, latency budgets, and idempotency.</p>
-          </div>
-          <div class="card">
-            <h4>Diff &amp; PR Evidence</h4>
-            <p>Generate <code>evidence.json</code> + <code>evidence.md</code>, diff against baselines, and auto-comment on GitHub PRs.</p>
-          </div>
-        </div>
+        <p>When you run <code>slopguard all</code> inside any repository, it performs three concrete checks:</p>
+        <ol>
+          <li><strong>Import boundaries:</strong> fails if files inside folder A import folder/crate B when your config forbids it.</li>
+          <li><strong>Banned patterns &amp; comments:</strong> fails if source files contain banned strings/regexes (like <code>.unwrap()</code>) or workaround comments (like <code>TODO</code>, <code>FIXME</code>, <code>hack</code>).</li>
+          <li><strong>Runtime checks:</strong> runs your real CLI commands and HTTP endpoints and verifies exit codes, stdout/stderr, JSON keys, response time, and idempotency.</li>
+        </ol>
+        <p>
+          Every check produces a clear status (<span class="pill pass">PASS</span>, <span class="pill fail">FAIL</span>, or <span class="pill blocked">BLOCKED</span>) and writes a Markdown + JSON report to <code>.slopguard/evidence/</code>.
+        </p>
       </section>
 
-      <section id="quickstart">
-        <h2>60-Second Quickstart</h2>
-        <p>Install the pre-built binary on Linux/macOS (or build with Cargo), auto-detect your stack, and run full verification:</p>
-
+      <section id="install">
+        <h2>1. Install</h2>
+        <p>Install the pre-built binary on Linux or macOS:</p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
-          <pre><code># 1. Install in 3 seconds (Linux / macOS)
-curl -fsSL https://raw.githubusercontent.com/Vinisilva0010/slopguard/main/install.sh | sh
-
-# Or install from source via Cargo
-cargo install --git https://github.com/Vinisilva0010/slopguard.git slopguard-cli
-
-# 2. Auto-detect your stack and generate slopguard.toml
-slopguard init
-
-# 3. Run static + runtime checks and generate PR evidence
-slopguard all</code></pre>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/Vinisilva0010/slopguard/main/install.sh | sh</code></pre>
         </div>
-
-        <div class="callout">
-          <strong>Zero external runtime required:</strong> <code>slopguard</code> ships as a single native binary with no Node.js, Python, or Docker dependency to execute.
-        </div>
-      </section>
-
-      <section id="philosophy">
-        <h2>The Trust Pyramid</h2>
-        <p>
-          Inspired by the <em>All Code Is Slop</em> engineering approach, <code>slopguard</code> moves trust out of long prompt files and into deterministic layers that execute the same way every time:
-        </p>
-
-        <div class="pyramid">
-          <div class="layer l1">
-            <strong>1. Deterministic Code &amp; Static Checks</strong>
-            <span>Architecture boundaries, compiler lints, banned patterns</span>
-          </div>
-          <div class="layer l2">
-            <strong>2. Runtime Verification</strong>
-            <span>Real CLI &amp; HTTP execution, timeouts, JSON contracts, idempotency</span>
-          </div>
-          <div class="layer l3">
-            <strong>3. Structured Evidence &amp; Diff</strong>
-            <span>JSON + PR Markdown proof, latency &amp; verdict regression detection</span>
-          </div>
-          <div class="layer l4">
-            <strong>4. Thin Prose (AGENTS.md &amp; SKILL.md)</strong>
-            <span>Judgment calls only — never repeat rules that belong in code</span>
-          </div>
-        </div>
-      </section>
-
-      <section id="system-design">
-        <h2>System Design</h2>
-        <p>
-          <code>slopguard</code> is built as a modular 4-crate Rust workspace where each layer has a single job and strict dependency boundaries — enforced by <code>slopguard</code> itself on every commit.
-        </p>
-
-        <h3>1. Component Architecture</h3>
-        <div class="arch-box">
-          <div class="arch-row">
-            <div class="arch-node cli">
-              <strong>slopguard-cli</strong>
-              <span>Command router (clap), terminal/JSON formatter, exit code mapper (0 / 1 / 2)</span>
-            </div>
-          </div>
-          <div class="arch-arrow">▼ &nbsp; orchestrates static + dynamic engines &nbsp; ▼</div>
-          <div class="arch-row">
-            <div class="arch-node">
-              <strong>slopguard-arch</strong>
-              <span>Stack auto-detection, dependency graph builder, boundary &amp; slop scanner</span>
-            </div>
-            <div class="arch-node">
-              <strong>slopguard-runtime</strong>
-              <span>Shell runner with safe timeouts, HTTP checker (ureq), JSON &amp; idempotency checks</span>
-            </div>
-          </div>
-          <div class="arch-arrow">▼ &nbsp; both engines share pure contracts only &nbsp; ▼</div>
-          <div class="arch-row">
-            <div class="arch-node core">
-              <strong>slopguard-core</strong>
-              <span>Pure domain layer: Config, Verdict, Diagnostic (fix_hint), EvidenceBundle, diff_bundles</span>
-            </div>
-          </div>
-        </div>
-
-        <h3>2. End-to-End Execution Pipeline</h3>
-        <ul class="flow-list">
-          <li><strong>Step 1 — Load Config:</strong> <code>slopguard-core</code> parses <code>slopguard.toml</code> into typed structs with safe defaults.</li>
-          <li><strong>Step 2 — Static Analysis:</strong> <code>slopguard-arch</code> walks source files (skipping ignored dirs), checks import boundaries, banned patterns (literal or regex), comment density, and workaround markers.</li>
-          <li><strong>Step 3 — Runtime Verification:</strong> <code>slopguard-runtime</code> checks required env vars first (returning <code>BLOCKED</code> if missing), executes CLI commands with non-blocking <code>spawn()</code> + <code>try_wait()</code> timeouts, and calls HTTP endpoints with <code>ureq</code>.</li>
-          <li><strong>Step 4 — Honest Aggregation:</strong> <code>EvidenceBundle::from_reports</code> combines all suites using strict precedence: <code>FAIL &gt; BLOCKED &gt; PASS</code>.</li>
-          <li><strong>Step 5 — Proof &amp; Exit Code:</strong> Writes <code>.slopguard/evidence/evidence.json</code> and <code>evidence.md</code>, then exits with <code>0</code>, <code>1</code>, or <code>2</code> so CI pipelines and agents react deterministically.</li>
-        </ul>
-
-        <h3>3. Key Engineering Decisions</h3>
-        <div class="card-grid">
-          <div class="card">
-            <h4>Enforced Crate Isolation</h4>
-            <p><code>slopguard-arch</code> and <code>slopguard-runtime</code> never import each other; all shared types live in pure <code>slopguard-core</code>.</p>
-          </div>
-          <div class="card">
-            <h4>Zero Async Bloat</h4>
-            <p>Built on Rust <code>std::process</code>, <code>std::thread</code>, and synchronous <code>ureq</code> — fast compilation, small binary, zero external runtime.</p>
-          </div>
-          <div class="card">
-            <h4>Safe Process Timeouts</h4>
-            <p>Piped reader threads + <code>try_wait()</code> polling + <code>child.kill()</code> ensure hung commands never freeze CI pipelines.</p>
-          </div>
-          <div class="card">
-            <h4>Compiler-Level Guardrails</h4>
-            <p>Workspace Clippy denies <code>unwrap_used</code>, <code>expect_used</code>, <code>panic</code>, <code>todo</code>, and <code>unimplemented</code> across every crate.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="verdicts">
-        <h2>Verdicts, Regression Diff &amp; Evidence Bundles</h2>
-        <p>
-          Never confuse a missing environment variable or offline local server with a passing build — or with a code bug. <code>slopguard</code> reports three distinct states:
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Verdict</th>
-              <th>Exit Code</th>
-              <th>When it happens</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="pill pass">PASS</span></td>
-              <td><code>0</code></td>
-              <td>All static rules, runtime checks, or diff comparisons passed.</td>
-            </tr>
-            <tr>
-              <td><span class="pill fail">FAIL</span></td>
-              <td><code>1</code></td>
-              <td>A boundary, pattern, comment rule, timeout, runtime invariant, or regression failed.</td>
-            </tr>
-            <tr>
-              <td><span class="pill blocked">BLOCKED</span></td>
-              <td><code>2</code></td>
-              <td>A required env var is missing, an HTTP service is unreachable, or no runtime checks exist yet.</td>
-            </tr>
-          </tbody>
-        </table>
-
+        <p>Or compile from source using Cargo (works on Linux, macOS, and Windows):</p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
-          <pre><code># Compare main baseline against current branch evidence
-slopguard diff main-evidence.json .slopguard/evidence/evidence.json --max-latency-increase-pct 50</code></pre>
+          <pre><code>cargo install --git https://github.com/Vinisilva0010/slopguard.git slopguard-cli</code></pre>
+        </div>
+      </section>
+
+      <section id="walkthrough">
+        <h2>2. Step-by-Step Example</h2>
+        <p><strong>Step 1 — Generate your config file.</strong> Inside your project folder, run:</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>slopguard init</code></pre>
+        </div>
+        <p>It detects whether your project is Rust, Node/TypeScript, or Python and creates <code>slopguard.toml</code>.</p>
+
+        <p><strong>Step 2 — Run all checks.</strong></p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>slopguard all</code></pre>
+        </div>
+
+        <h3>Example output when everything passes (exit code <code>0</code>)</h3>
+        <div class="code-wrap">
+          <pre><code>[FINAL: Pass] projeto: slopguard
+[Pass] suite: architecture-and-slop
+[Pass] suite: runtime-invariants
+  * [Pass] CLI Help (cli) - Passou (exit=0, 120ms).
+  * [Pass] Contrato JSON do check arquitetural (cli) - Passou (exit=0, 60ms).
+Evidencias geradas:
+  - JSON: .slopguard/evidence/evidence.json
+  - Markdown (PR): .slopguard/evidence/evidence.md</code></pre>
+        </div>
+
+        <h3>Example output when a rule fails (exit code <code>1</code>)</h3>
+        <div class="code-wrap">
+          <pre><code>[Fail] suite: architecture-and-slop
+  - (no-unwrap-in-prod) [src/parser.rs:42]: Do not use .unwrap() in production code.
+    como corrigir: Propagate the error with '?' or handle it explicitly.</code></pre>
+        </div>
+
+        <h3>Example output when an environment prerequisite is missing (exit code <code>2</code>)</h3>
+        <div class="code-wrap">
+          <pre><code>[Blocked] suite: runtime-invariants
+  * [Blocked] Health Endpoint (http) - Bloqueado: servico inacessivel (2ms).
+  - (api-health) [http://127.0.0.1:8080/health]: Servico indisponivel ou erro de transporte
+    como corrigir: Suba o servico em 'http://127.0.0.1:8080/health' antes de rodar slopguard verify.</code></pre>
         </div>
       </section>
 
       <section id="commands">
-        <h2>CLI Commands</h2>
+        <h2>3. Commands</h2>
         <table>
           <thead>
             <tr>
               <th>Command</th>
-              <th>Purpose</th>
-              <th>Useful Flags</th>
+              <th>What it does</th>
+              <th>Options</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>slopguard init</code></td>
-              <td>Auto-detects Rust, Node/TS, or Python and writes <code>slopguard.toml</code>.</td>
-              <td><code>--force</code></td>
+              <td>Detects your project language and creates <code>slopguard.toml</code>.</td>
+              <td><code>--force</code> (overwrite existing file)</td>
             </tr>
             <tr>
               <td><code>slopguard check</code></td>
-              <td>Runs architecture boundaries, banned patterns, and comment-slop checks.</td>
-              <td><code>--config</code>, <code>--json</code></td>
+              <td>Runs only static checks (import boundaries, banned patterns, comments).</td>
+              <td><code>--config &lt;path&gt;</code>, <code>--json</code></td>
             </tr>
             <tr>
               <td><code>slopguard verify</code></td>
-              <td>Executes CLI and HTTP runtime invariants with timeouts.</td>
-              <td><code>--config</code>, <code>--json</code></td>
+              <td>Runs only runtime checks (CLI commands and HTTP requests).</td>
+              <td><code>--config &lt;path&gt;</code>, <code>--json</code></td>
             </tr>
             <tr>
               <td><code>slopguard all</code></td>
-              <td>Runs both suites and writes <code>evidence.json</code> + <code>evidence.md</code>.</td>
-              <td><code>--evidence-dir</code>, <code>--json</code></td>
+              <td>Runs <code>check</code> + <code>verify</code> and writes <code>evidence.json</code> and <code>evidence.md</code>.</td>
+              <td><code>--evidence-dir &lt;dir&gt;</code>, <code>--json</code></td>
             </tr>
             <tr>
               <td><code>slopguard map</code></td>
-              <td>Prints a compact Architecture &amp; Feature Map for humans and agents.</td>
-              <td><code>--config</code></td>
+              <td>Prints a short summary of all configured rules and runtime features.</td>
+              <td><code>--config &lt;path&gt;</code></td>
             </tr>
             <tr>
               <td><code>slopguard graph</code></td>
-              <td>Builds the real dependency graph and flags forbidden edges.</td>
-              <td><code>--mermaid</code>, <code>--json</code>, <code>--out</code></td>
+              <td>Reads real crate/folder imports and prints the dependency graph.</td>
+              <td><code>--mermaid</code>, <code>--json</code>, <code>--out &lt;file&gt;</code></td>
             </tr>
             <tr>
               <td><code>slopguard diff &lt;a&gt; &lt;b&gt;</code></td>
-              <td>Detects verdict, diagnostic, and latency regressions between two bundles.</td>
-              <td><code>--max-latency-increase-pct</code>, <code>--json</code></td>
+              <td>Compares two <code>evidence.json</code> files to catch new failures or slower runtime checks.</td>
+              <td><code>--max-latency-increase-pct &lt;n&gt;</code>, <code>--json</code></td>
             </tr>
           </tbody>
         </table>
       </section>
 
       <section id="config">
-        <h2><code>slopguard.toml</code> Reference</h2>
-        <p>Everything lives in one readable file at the root of your repository. Include only the sections you need.</p>
+        <h2>4. <code>slopguard.toml</code> Guide</h2>
+        <p>Every rule lives in <code>slopguard.toml</code>. All sections are optional — only add what you need.</p>
 
-        <h3>1. Architecture Boundaries</h3>
+        <h3>A. Project settings</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>[project]
+name = "my-app"
+ignore_dirs = [".git", "target", "node_modules", "dist", ".slopguard"]</code></pre>
+        </div>
+
+        <h3>B. Architecture boundary rules</h3>
+        <p>Blocks files inside <code>from</code> from importing <code>forbid_import</code>. Works with Rust (<code>use</code>, <code>extern crate</code>, <code>Cargo.toml</code>), TypeScript/JS (<code>import</code>, <code>require</code>), Python (<code>import</code>, <code>from</code>), and Go.</p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
           <pre><code>[[architecture.rules]]
 id = "domain-no-infra"
 from = "src/domain"
 forbid_import = "infrastructure"
-fix_hint = "Keep domain pure; invert the dependency using a trait or interface."</code></pre>
+fix_hint = "Keep domain pure; inject infrastructure via a trait or interface."</code></pre>
         </div>
 
-        <h3>2. Slop &amp; Banned Patterns</h3>
+        <h3>C. Banned patterns &amp; comment rules</h3>
+        <p><code>max_comment_ratio</code> checks regular comments against non-empty lines (Rust <code>///</code> doc-comments are ignored). <code>forbid_workaround_comments</code> blocks comments containing <code>TODO</code>, <code>FIXME</code>, <code>hack</code>, <code>quick fix</code>, or <code>workaround</code>.</p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
           <pre><code>[slop]
@@ -670,51 +472,144 @@ id = "no-unwrap"
 pattern = ".unwrap()"
 is_regex = false
 include_extensions = ["rs"]
-exclude_files = ["src/tests_helper.rs"]
-message = "Avoid .unwrap() in production code."
-fix_hint = "Propagate errors with '?' or handle Option/Result explicitly."</code></pre>
+exclude_files = ["src/test_helpers.rs"]
+message = "Do not use .unwrap() in production code."
+fix_hint = "Return Result and use '?' or handle None/Err explicitly."</code></pre>
         </div>
 
-        <h3>3. Runtime Invariants (CLI &amp; HTTP)</h3>
+        <h3>D. Runtime CLI checks</h3>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
           <pre><code>[[runtime.checks]]
-id = "cli-status-json"
-feature = "Status Command"
-command = "cargo run --quiet -- status --json"
+id = "cli-help"
+feature = "CLI Help"
+command = "cargo run --quiet -- --help"
 require_env = []
 expect_exit_code = 0
-expect_stdout_contains = ["ok"]
+expect_stdout_contains = ["Usage:"]
 forbid_stderr_contains = ["panicked at"]
-expect_json_keys = ["status", "version"]
+expect_json_keys = []
 max_duration_ms = 5000
 timeout_ms = 30000
-idempotent = true
+idempotent = true</code></pre>
+        </div>
+        <ul>
+          <li><code>require_env</code>: if any variable is missing, the check returns <code>BLOCKED</code> instead of failing.</li>
+          <li><code>expect_json_keys</code>: parses <code>stdout</code> as JSON and confirms every key is present.</li>
+          <li><code>timeout_ms</code>: kills the process if it hangs longer than this limit (default <code>30000</code> ms).</li>
+          <li><code>idempotent</code>: runs the command twice and fails if exit code or stdout changes.</li>
+        </ul>
 
-[[runtime.http_checks]]
+        <h3>E. Runtime HTTP checks</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>[[runtime.http_checks]]
 id = "api-health"
 feature = "Health Endpoint"
 url = "http://127.0.0.1:8080/health"
 method = "GET"
 expect_status = 200
-expect_body_contains = ["healthy"]
-expect_json_keys = ["healthy"]
+expect_body_contains = ["ok"]
+expect_json_keys = ["status"]
 max_duration_ms = 500
 timeout_ms = 3000</code></pre>
         </div>
       </section>
 
-      <section id="agents">
-        <h2>AI Agent Skill</h2>
+      <section id="verdicts">
+        <h2>5. Exit Codes &amp; Regression Diff</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Exit Code</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pass">PASS</span></td>
+              <td><code>0</code></td>
+              <td>All static rules and runtime checks passed.</td>
+            </tr>
+            <tr>
+              <td><span class="pill fail">FAIL</span></td>
+              <td><code>1</code></td>
+              <td>A rule failed, a command timed out, an assertion failed, or a diff found a regression.</td>
+            </tr>
+            <tr>
+              <td><span class="pill blocked">BLOCKED</span></td>
+              <td><code>2</code></td>
+              <td>An env var is missing, an HTTP server is offline, or no runtime checks are configured yet.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>To compare two runs (for example, your <code>main</code> branch vs. a feature branch) and catch slower commands or new errors:</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>slopguard diff main-evidence.json .slopguard/evidence/evidence.json --max-latency-increase-pct 50</code></pre>
+        </div>
+      </section>
+
+      <section id="system-design">
+        <h2>6. System Design (How It Works Under the Hood)</h2>
         <p>
-          Copy <code>skills/slopguard/SKILL.md</code> into your agent environment (Cursor, Claude Code, Codex, Grok Bot) so agents automatically follow the deterministic verification loop:
+          The repository is a Rust workspace divided into 4 crates. Each crate has one responsibility, and <code>slopguard</code> runs on itself in CI to guarantee those boundaries are never broken.
+        </p>
+
+        <div class="arch-box">
+          <div class="arch-row">
+            <div class="arch-node cli">
+              <strong>crates/slopguard-cli</strong>
+              <span>Entrypoint binary. Parses CLI flags (clap), calls arch/runtime, writes evidence files, and returns exit code 0, 1, or 2.</span>
+            </div>
+          </div>
+          <div class="arch-arrow">▼ calls static and dynamic engines ▼</div>
+          <div class="arch-row">
+            <div class="arch-node">
+              <strong>crates/slopguard-arch</strong>
+              <span><code>detect.rs</code> (stack detection), <code>graph.rs</code> (dependency graph in ASCII/Mermaid/JSON), <code>lib.rs</code> (boundary, pattern, and comment checks). Depends only on core.</span>
+            </div>
+            <div class="arch-node">
+              <strong>crates/slopguard-runtime</strong>
+              <span><code>lib.rs</code> runs shell commands with <code>spawn()</code> + reader threads + <code>try_wait()</code> timeout, and runs HTTP checks via synchronous <code>ureq</code>. Depends only on core.</span>
+            </div>
+          </div>
+          <div class="arch-arrow">▼ both depend only on pure shared types ▼</div>
+          <div class="arch-row">
+            <div class="arch-node core">
+              <strong>crates/slopguard-core</strong>
+              <span>Pure domain models: <code>Config</code>, <code>Verdict</code>, <code>Diagnostic</code> (always includes <code>fix_hint</code>), <code>CheckReport</code>, <code>EvidenceBundle</code>, and <code>diff_bundles</code>. Zero internal dependencies.</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Execution flow during <code>slopguard all</code></h3>
+        <ol>
+          <li><code>slopguard-cli</code> loads and validates <code>slopguard.toml</code> via <code>slopguard-core::Config::load</code>.</li>
+          <li><code>slopguard-arch::run_arch_checks</code> walks repository files (skipping <code>ignore_dirs</code>) and collects diagnostics.</li>
+          <li><code>slopguard-runtime::run_runtime_checks</code> runs every CLI command (killing it if <code>timeout_ms</code> expires) and every HTTP check, recording an <code>EvidenceItem</code> per check.</li>
+          <li><code>EvidenceBundle::from_reports</code> computes the final verdict using strict precedence: <code>FAIL &gt; BLOCKED &gt; PASS</code>.</li>
+          <li><code>EvidenceBundle::write_to_dir</code> writes <code>.slopguard/evidence/evidence.json</code> and <code>evidence.md</code>, and the binary exits with <code>0</code>, <code>1</code>, or <code>2</code>.</li>
+        </ol>
+
+        <div class="note">
+          <strong>Why no Tokio / async runtime?</strong> Running CLI commands and HTTP healthchecks synchronously with <code>std::process</code>, <code>std::thread</code>, and <code>ureq</code> keeps the binary small, fast to compile, and free of async complexity. Workspace Clippy also denies <code>unwrap_used</code>, <code>expect_used</code>, <code>panic</code>, <code>todo</code>, and <code>unimplemented</code> across all 4 crates.
+        </div>
+      </section>
+
+      <section id="agents">
+        <h2>7. Using with AI Coding Agents</h2>
+        <p>
+          Copy <code>skills/slopguard/SKILL.md</code> or <code>AGENTS.md</code> into your repo so coding agents follow the exact same verification loop:
         </p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
-          <pre><code>1. Run `slopguard map` and `slopguard graph` before editing.
-2. Implement the change cleanly without workaround comments.
+          <pre><code>1. Run `slopguard map` before editing to see boundaries and features.
+2. Edit the code cleanly (no workaround comments or banned patterns).
 3. Run `slopguard all --json` and fix every diagnostic using its `fix_hint`.
-4. Run `slopguard diff` against baseline and attach `.slopguard/evidence/evidence.md` to the PR.</code></pre>
+4. Attach `.slopguard/evidence/evidence.md` to your Pull Request.</code></pre>
         </div>
       </section>
     </main>
