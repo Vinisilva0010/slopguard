@@ -31,7 +31,7 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Executa checagens de invariantes em runtime (CLIs e servicos)
+    /// Executa checagens de invariantes em runtime (CLIs e servicos HTTP)
     Verify {
         #[arg(short, long, default_value = "slopguard.toml")]
         config: PathBuf,
@@ -89,6 +89,12 @@ fn print_report(report: &CheckReport, as_json: bool) -> Result<()> {
     }
 
     println!("[{:?}] suite: {}", report.verdict, report.suite);
+    for item in &report.evidence {
+        println!(
+            "  * [{:?}] {} ({}) - {}",
+            item.verdict, item.feature, item.kind, item.summary
+        );
+    }
     for diag in &report.diagnostics {
         println!("  - ({}) [{}]: {}", diag.rule_id, diag.location, diag.message);
         println!("    como corrigir: {}", diag.fix_hint);

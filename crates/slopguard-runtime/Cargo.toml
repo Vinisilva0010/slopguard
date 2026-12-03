@@ -8,4 +8,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+serde_json.workspace = true
 slopguard-core = { path = "../slopguard-core" }
+ureq.workspace = true

@@ -34,6 +34,7 @@ pub fn run_arch_checks(root: &Path, config: &Config) -> CheckReport {
         suite: "architecture-and-slop".to_string(),
         verdict,
         diagnostics,
+        evidence: Vec::new(),
     }
 }
 

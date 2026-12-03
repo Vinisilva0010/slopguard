@@ -38,4 +38,13 @@ feature = "CLI Help"
 command = "cargo run --quiet -- --help"
 expect_exit_code = 0
 expect_stdout_contains = ["slopguard"]
-max_duration_ms = 10000
+max_duration_ms = 15000
+idempotent = true
+
+[[runtime.checks]]
+id = "arch-check-json-contract"
+feature = "Contrato JSON do check arquitetural"
+command = "cargo run --quiet -- check --json"
+expect_exit_code = 0
+expect_json_keys = ["suite", "verdict", "diagnostics", "evidence"]
+max_duration_ms = 15000

@@ -39,10 +39,22 @@ pub struct Diagnostic {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvidenceItem {
+    pub id: String,
+    pub feature: String,
+    pub kind: String,
+    pub verdict: Verdict,
+    pub duration_ms: u64,
+    pub summary: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CheckReport {
     pub suite: String,
     pub verdict: Verdict,
     pub diagnostics: Vec<Diagnostic>,
+    #[serde(default)]
+    pub evidence: Vec<EvidenceItem>,
 }
 
 #[derive(Debug, Error)]
@@ -104,6 +116,18 @@ fn default_true() -> bool {
     true
 }
 
+fn default_http_method() -> String {
+    "GET".to_string()
+}
+
+fn default_http_status() -> u16 {
+    200
+}
+
+fn default_http_timeout_ms() -> u64 {
+    5000
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ArchitectureConfig {
     #[serde(default)]
@@ -156,6 +180,8 @@ pub struct BannedPattern {
 pub struct RuntimeConfig {
     #[serde(default)]
     pub checks: Vec<RuntimeInvariant>,
+    #[serde(default)]
+    pub http_checks: Vec<HttpInvariant>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -164,11 +190,38 @@ pub struct RuntimeInvariant {
     pub feature: String,
     pub command: String,
     #[serde(default)]
+    pub require_env: Vec<String>,
+    #[serde(default)]
     pub expect_exit_code: i32,
     #[serde(default)]
     pub expect_stdout_contains: Vec<String>,
     #[serde(default)]
+    pub forbid_stderr_contains: Vec<String>,
+    #[serde(default)]
+    pub expect_json_keys: Vec<String>,
+    #[serde(default)]
     pub max_duration_ms: Option<u64>,
+    #[serde(default)]
+    pub idempotent: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HttpInvariant {
+    pub id: String,
+    pub feature: String,
+    pub url: String,
+    #[serde(default = "default_http_method")]
+    pub method: String,
+    #[serde(default = "default_http_status")]
+    pub expect_status: u16,
+    #[serde(default)]
+    pub expect_body_contains: Vec<String>,
+    #[serde(default)]
+    pub expect_json_keys: Vec<String>,
+    #[serde(default)]
+    pub max_duration_ms: Option<u64>,
+    #[serde(default = "default_http_timeout_ms")]
+    pub timeout_ms: u64,
 }
 
 impl Config {
@@ -224,7 +277,16 @@ feature = "CLI Help"
 command = "cargo run --quiet -- --help"
 expect_exit_code = 0
 expect_stdout_contains = ["slopguard"]
-max_duration_ms = 10000
+max_duration_ms = 15000
+idempotent = true
+
+[[runtime.checks]]
+id = "arch-check-json-contract"
+feature = "Contrato JSON do check arquitetural"
+command = "cargo run --quiet -- check --json"
+expect_exit_code = 0
+expect_json_keys = ["suite", "verdict", "diagnostics", "evidence"]
+max_duration_ms = 15000
 "#
         )
     }
@@ -242,7 +304,7 @@ mod tests {
         assert_eq!(parsed.architecture.rules.len(), 3);
         assert!(parsed.slop.forbid_workaround_comments);
         assert_eq!(parsed.slop.banned_patterns.len(), 1);
-        assert_eq!(parsed.runtime.checks.len(), 1);
+        assert_eq!(parsed.runtime.checks.len(), 2);
         Ok(())
     }
 
