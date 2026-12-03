@@ -4,6 +4,7 @@
 
 **Deterministic architecture guardrails, slop detection, and runtime invariant verification for AI-assisted repositories.**
 
+[[https://img.shields.io/badge/Version-0.4.0-38BDF8?style=for-the-badge]](https://github.com/Vinisilva0010/slopguard/releases)
 [[https://img.shields.io/badge/Rust-1.80%2B-0B0F19?style=for-the-badge&logo=rust&logoColor=38BDF8]](https://www.rust-lang.org/)
 [[https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge]](LICENSE)
 [[https://img.shields.io/badge/Verdicts-PASS%20%7C%20FAIL%20%7C%20BLOCKED-F59E0B?style=for-the-badge]](#exit-codes)
@@ -19,30 +20,34 @@ AI coding agents write code fast, but prompts alone do not enforce quality. A ru
 
 `slopguard` turns repeated agent corrections into a single, fast Rust binary that enforces:
 
-1. **Architecture Boundaries** — Block forbidden imports between layers, crates, and directories (Rust, TypeScript/JS, Python, Go, and `Cargo.toml`).
+1. **Architecture Boundaries & Graph** — Block forbidden imports between layers/crates (Rust, TypeScript/JS, Python, Go, and `Cargo.toml`) and export live ASCII, Mermaid, or JSON dependency graphs.
 2. **Slop & Escape-Hatch Detection** — Ban risky patterns (like `.unwrap()` or `setTimeout` hacks), cap comment noise, and block workaround comments (`TODO`, `FIXME`, `hack`, `quick fix`) that agents copy and spread.
-3. **Runtime Invariants** — Run your real CLI commands and HTTP endpoints, checking exit codes, stdout/stderr, JSON keys, latency budgets, and idempotency.
-4. **Honest Verdicts & Evidence Bundles** — Generate structured `evidence.json` and PR-ready `evidence.md` files so humans review **proof that it works**, not just line-by-line diffs.
+3. **Runtime Invariants with Timeouts** — Run real CLI commands and HTTP endpoints, checking exit codes, stdout/stderr, JSON keys, latency budgets, timeouts, and idempotency.
+4. **Honest Verdicts, Diff & PR Evidence** — Generate `evidence.json` and PR-ready `evidence.md`, compare against a baseline with `slopguard diff`, and comment automatically on Pull Requests via GitHub Actions.
 
 ---
 
 ## 60-Second Quickstart
 
-### 1. Build or install the binary
+### 1. Install the binary
 
+**Quick install (Linux / macOS):**
 ```bash
-git clone [https://github.com/Vinisilva0010/slopguard.git](https://github.com/Vinisilva0010/slopguard.git)
-cd slopguard
-cargo install --path crates/slopguard-cli
+curl -fsSL [https://raw.githubusercontent.com/Vinisilva0010/slopguard/main/install.sh](https://raw.githubusercontent.com/Vinisilva0010/slopguard/main/install.sh) | sh
 ```
 
-### 2. Initialize your repository
+**Or build from source with Cargo:**
+```bash
+cargo install --git [https://github.com/Vinisilva0010/slopguard.git](https://github.com/Vinisilva0010/slopguard.git) slopguard-cli
+```
+
+### 2. Auto-detect your stack and initialize
 
 ```bash
 slopguard init
 ```
 
-This creates a ready-to-edit `slopguard.toml` file in your project root.
+`slopguard` inspects your repository (`Cargo.toml`, `package.json`, `pyproject.toml`) and generates a tailored `slopguard.toml`.
 
 ### 3. Run everything and generate PR evidence
 
@@ -50,9 +55,9 @@ This creates a ready-to-edit `slopguard.toml` file in your project root.
 slopguard all
 ```
 
-`slopguard` runs static architecture checks, slop detection, and runtime invariants, then writes:
-- `.slopguard/evidence/evidence.json` (for CI and AI agents)
-- `.slopguard/evidence/evidence.md` (ready to paste into your Pull Request)
+This runs static checks and runtime invariants, then writes:
+- `.slopguard/evidence/evidence.json` (for CI, `slopguard diff`, and AI agents)
+- `.slopguard/evidence/evidence.md` (ready to paste or auto-comment on your Pull Request)
 
 ---
 
@@ -60,70 +65,31 @@ slopguard all
 
 | Command | What it does |
 | --- | --- |
-| `slopguard init` | Generates a starter `slopguard.toml` in the current directory (`--force` to overwrite). |
+| `slopguard init` | Auto-detects your stack and generates `slopguard.toml` (`--force` to overwrite). |
 | `slopguard check` | Runs architecture boundary rules, banned pattern rules, and comment-slop checks. |
-| `slopguard verify` | Runs runtime invariants for CLI commands and HTTP services. |
-| `slopguard all` | Runs both `check` and `verify`, and writes the Evidence Bundle (`JSON` + `Markdown`). |
+| `slopguard verify` | Runs CLI and HTTP runtime invariants with process timeouts and idempotency checks. |
+| `slopguard all` | Runs `check` + `verify` and writes the Evidence Bundle (`JSON` + `Markdown`). |
 | `slopguard map` | Prints a compact Architecture & Feature Map for humans and AI agents. |
+| `slopguard graph` | Builds the real dependency graph in ASCII, `--mermaid`, or `--json` (optional `--out <file>`). |
+| `slopguard diff <a> <b>` | Compares two `evidence.json` files to catch verdict or latency regressions (`--max-latency-increase-pct`). |
 
-Add `--json` to `check`, `verify`, or `all` for machine-readable output.
+Add `--json` to `check`, `verify`, `all`, `graph`, or `diff` for machine-readable output.
 
 ---
 
 ## Exit Codes
 
-`slopguard` uses three honest, deterministic verdicts:
-
 | Verdict | Exit Code | Meaning |
 | --- | :---: | --- |
 | `PASS` | `0` | Every rule and runtime invariant succeeded. |
-| `FAIL` | `1` | One or more rules or invariants failed. Every failure includes a `fix_hint` pointing to the root cause. |
-| `BLOCKED` | `2` | A required environment variable or local service was unavailable. Missing access is never silently treated as `PASS`. |
+| `FAIL` | `1` | One or more rules, invariants, timeouts, or regressions failed. Includes a `fix_hint`. |
+| `BLOCKED` | `2` | A required environment variable or local service was unavailable. Never silently treated as `PASS`. |
 
 ---
 
-## Example `slopguard.toml`
+## AI Agent Skill
 
-```toml
-[project]
-name = "my-service"
-ignore_dirs = [".git", "target", "node_modules", "dist", ".slopguard"]
-
-[[architecture.rules]]
-id = "domain-is-pure"
-from = "src/domain"
-forbid_import = "infrastructure"
-fix_hint = "Keep domain logic pure; inject infrastructure through a trait/interface."
-
-[slop]
-max_comment_ratio = 0.25
-forbid_workaround_comments = true
-
-[[slop.banned_patterns]]
-id = "no-unwrap-in-prod"
-pattern = ".unwrap()"
-include_extensions = ["rs"]
-message = "Avoid .unwrap() in production code."
-fix_hint = "Propagate the error with '?' or handle it explicitly."
-
-[[runtime.checks]]
-id = "cli-help"
-feature = "CLI Help"
-command = "cargo run --quiet -- --help"
-expect_exit_code = 0
-expect_stdout_contains = ["Usage:"]
-max_duration_ms = 5000
-idempotent = true
-
-[[runtime.http_checks]]
-id = "api-health"
-feature = "Health Endpoint"
-url = "[http://127.0.0.1:8080/health](http://127.0.0.1:8080/health)"
-method = "GET"
-expect_status = 200
-expect_json_keys = ["status"]
-max_duration_ms = 500
-```
+Use the official skill in [`skills/slopguard/SKILL.md`](skills/slopguard/SKILL.md) with Cursor, Claude Code, Codex, or any agent supporting `SKILL.md`.
 
 ---
 
@@ -133,9 +99,9 @@ max_duration_ms = 500
 
 ```text
 slopguard-cli      --> orchestrates commands and terminal/JSON output
-  ├── slopguard-arch     --> static dependency graph & slop detector (depends only on core)
-  ├── slopguard-runtime  --> CLI & HTTP invariant runner (depends only on core)
-  └── slopguard-core     --> pure domain types, config parser, and EvidenceBundle
+  ├── slopguard-arch     --> auto-detection, dependency graph & slop detector (depends only on core)
+  ├── slopguard-runtime  --> CLI & HTTP invariant runner with timeouts (depends only on core)
+  └── slopguard-core     --> pure domain types, config parser, EvidenceBundle & diff
 ```
 
 ---
@@ -160,4 +126,4 @@ Both this `README.md` and the documentation site (`docs/index.html`) follow the 
 
 ## Documentation Website
 
-Open `docs/index.html` locally in your browser or publish it with **GitHub Pages** (`Settings -> Pages -> Deploy from a branch -> main / docs`).
+Visit the live docs at **https://vinisilva0010.github.io/slopguard/** or open `docs/index.html` locally.

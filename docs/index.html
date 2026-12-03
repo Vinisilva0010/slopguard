@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slopguard — Documentation</title>
+  <title>Slopguard v0.4.0 — Documentation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -100,11 +100,7 @@
       font-weight: 500;
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
 
     .btn {
       font-family: var(--font-sans);
@@ -121,17 +117,11 @@
     }
     .btn:hover { border-color: var(--accent); color: var(--heading); }
 
-    .layout {
-      display: flex;
-      padding-top: 60px;
-      min-height: 100vh;
-    }
+    .layout { display: flex; padding-top: 60px; min-height: 100vh; }
 
     .sidebar {
       position: fixed;
-      top: 60px;
-      bottom: 0;
-      left: 0;
+      top: 60px; bottom: 0; left: 0;
       width: var(--sidebar-w);
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -173,10 +163,7 @@
       padding: 44px 48px 96px;
     }
 
-    section {
-      margin-bottom: 64px;
-      scroll-margin-top: 84px;
-    }
+    section { margin-bottom: 64px; scroll-margin-top: 84px; }
 
     h1 {
       font-size: 38px;
@@ -195,28 +182,13 @@
       border-bottom: 1px solid var(--border);
     }
 
-    h3 {
-      font-size: 17px;
-      color: var(--heading);
-      margin: 24px 0 8px;
-    }
-
+    h3 { font-size: 17px; color: var(--heading); margin: 24px 0 8px; }
     p { margin: 0 0 16px; }
     a { color: var(--accent); }
 
-    .lead {
-      font-size: 17px;
-      color: var(--muted);
-      max-width: 680px;
-      margin-bottom: 24px;
-    }
+    .lead { font-size: 17px; color: var(--muted); max-width: 680px; margin-bottom: 24px; }
 
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
 
     .pill {
       font-family: var(--font-mono);
@@ -245,18 +217,8 @@
       border-radius: var(--radius);
       padding: 18px;
     }
-
-    .card h4 {
-      margin: 0 0 6px;
-      color: var(--heading);
-      font-size: 15px;
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
+    .card h4 { margin: 0 0 6px; color: var(--heading); font-size: 15px; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
 
     .callout {
       background: var(--surface);
@@ -268,10 +230,7 @@
       font-size: 14px;
     }
 
-    .code-wrap {
-      position: relative;
-      margin: 14px 0 20px;
-    }
+    .code-wrap { position: relative; margin: 14px 0 20px; }
 
     pre {
       margin: 0;
@@ -293,11 +252,7 @@
       padding: 2px 6px;
       border-radius: 5px;
     }
-
-    pre code {
-      background: transparent;
-      padding: 0;
-    }
+    pre code { background: transparent; padding: 0; }
 
     .copy-btn {
       position: absolute;
@@ -325,12 +280,7 @@
       font-size: 14px;
     }
 
-    th, td {
-      text-align: left;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
     th {
       background: var(--surface-2);
       color: var(--heading);
@@ -339,15 +289,9 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-
     tr:last-child td { border-bottom: none; }
 
-    .pyramid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 20px 0;
-    }
+    .pyramid { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
 
     .layer {
       background: var(--surface);
@@ -359,7 +303,6 @@
       align-items: center;
       font-size: 14px;
     }
-
     .layer strong { color: var(--heading); }
     .layer span { color: var(--muted); font-size: 13px; }
     .layer.l1 { width: 100%; border-left: 4px solid var(--pass); }
@@ -373,23 +316,14 @@
       gap: 12px;
       margin: 18px 0;
     }
-
     .swatch {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
     }
-
-    .swatch-color {
-      height: 56px;
-      width: 100%;
-    }
-
-    .swatch-meta {
-      padding: 10px 12px;
-      font-size: 12.5px;
-    }
+    .swatch-color { height: 56px; width: 100%; }
+    .swatch-meta { padding: 10px 12px; font-size: 12.5px; }
     .swatch-meta strong { display: block; color: var(--heading); }
     .swatch-meta code { font-size: 11.5px; }
 
@@ -405,9 +339,10 @@
     <a class="brand" href="#overview">
       <span class="brand-dot"></span>
       <span>slopguard</span>
-      <span class="brand-tag">v0.1.0</span>
+      <span class="brand-tag">v0.4.0</span>
     </a>
     <div class="top-actions">
+      <a class="btn" href="https://github.com/Vinisilva0010/slopguard/releases" target="_blank" rel="noreferrer">Releases</a>
       <a class="btn" href="https://github.com/Vinisilva0010/slopguard" target="_blank" rel="noreferrer">GitHub</a>
       <button class="btn" id="theme-toggle" type="button">Light Mode</button>
     </div>
@@ -425,11 +360,11 @@
         <div class="nav-label">Reference</div>
         <a class="nav-link" href="#commands">CLI Commands</a>
         <a class="nav-link" href="#config">slopguard.toml</a>
-        <a class="nav-link" href="#verdicts">Verdicts &amp; Evidence</a>
+        <a class="nav-link" href="#verdicts">Verdicts, Diff &amp; Evidence</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Ecosystem</div>
-        <a class="nav-link" href="#agents">AI Agent Workflow</a>
+        <a class="nav-link" href="#agents">AI Agent Skill</a>
         <a class="nav-link" href="#design-system">Design System</a>
       </div>
     </aside>
@@ -438,7 +373,7 @@
       <section id="overview">
         <h1>Deterministic Guardrails for Agentic Codebases</h1>
         <p class="lead">
-          <code>slopguard</code> is a fast, single-binary Rust tool that enforces architecture boundaries, blocks code slop, and verifies runtime invariants for CLIs and HTTP services — outputting verifiable evidence for every change.
+          <code>slopguard</code> is a fast, single-binary Rust tool that enforces architecture boundaries, generates live dependency graphs, blocks code slop, and verifies runtime invariants for CLIs and HTTP services — with verifiable PR evidence.
         </p>
         <div class="pill-row">
           <span class="pill pass">PASS · exit 0</span>
@@ -449,43 +384,44 @@
         <div class="card-grid">
           <div class="card">
             <h4>Architecture Graph</h4>
-            <p>Prevent forbidden imports across layers, crates, and directories in Rust, TypeScript, JS, Python, and Go.</p>
+            <p>Block forbidden imports and export ASCII, Mermaid, or JSON graphs across Rust, TS/JS, Python, and Go.</p>
           </div>
           <div class="card">
             <h4>Zero Slop Tolerance</h4>
-            <p>Ban risky patterns and workaround comments (<code>TODO</code>, <code>hack</code>, <code>quick fix</code>) with actionable root-cause hints.</p>
+            <p>Ban risky patterns and workaround comments (<code>TODO</code>, <code>hack</code>, <code>quick fix</code>) with root-cause hints.</p>
           </div>
           <div class="card">
             <h4>Runtime Invariants</h4>
-            <p>Execute real CLI commands and HTTP endpoints to verify exit codes, JSON contracts, latency, and idempotency.</p>
+            <p>Verify real CLI and HTTP behavior: exit codes, JSON keys, timeouts, latency budgets, and idempotency.</p>
           </div>
           <div class="card">
-            <h4>Evidence Bundles</h4>
-            <p>Generate <code>evidence.json</code> and PR-ready <code>evidence.md</code> so reviews focus on proof, not guesswork.</p>
+            <h4>Diff &amp; PR Evidence</h4>
+            <p>Generate <code>evidence.json</code> + <code>evidence.md</code>, diff against baselines, and auto-comment on GitHub PRs.</p>
           </div>
         </div>
       </section>
 
       <section id="quickstart">
         <h2>60-Second Quickstart</h2>
-        <p>Build the binary once with Cargo, initialize a config file, and verify your repository in three commands:</p>
+        <p>Install the pre-built binary on Linux/macOS (or build with Cargo), auto-detect your stack, and run full verification:</p>
 
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
-          <pre><code># 1. Install slopguard from source
-git clone https://github.com/Vinisilva0010/slopguard.git
-cd slopguard
-cargo install --path crates/slopguard-cli
+          <pre><code># 1. Install in 3 seconds (Linux / macOS)
+curl -fsSL https://raw.githubusercontent.com/Vinisilva0010/slopguard/main/install.sh | sh
 
-# 2. Create a starter slopguard.toml in your project
+# Or install from source via Cargo
+cargo install --git https://github.com/Vinisilva0010/slopguard.git slopguard-cli
+
+# 2. Auto-detect your stack and generate slopguard.toml
 slopguard init
 
-# 3. Run static + runtime checks and build the Evidence Bundle
+# 3. Run static + runtime checks and generate PR evidence
 slopguard all</code></pre>
         </div>
 
         <div class="callout">
-          <strong>Zero external runtime required:</strong> <code>slopguard</code> compiles to a single native binary with no Node.js, Python, or Docker dependency to execute.
+          <strong>Zero external runtime required:</strong> <code>slopguard</code> ships as a single native binary with no Node.js, Python, or Docker dependency to execute.
         </div>
       </section>
 
@@ -502,14 +438,14 @@ slopguard all</code></pre>
           </div>
           <div class="layer l2">
             <strong>2. Runtime Verification</strong>
-            <span>Real CLI &amp; HTTP execution, JSON contracts, latency, idempotency</span>
+            <span>Real CLI &amp; HTTP execution, timeouts, JSON contracts, idempotency</span>
           </div>
           <div class="layer l3">
-            <strong>3. Structured Evidence</strong>
-            <span>Machine-readable JSON + PR Markdown proof</span>
+            <strong>3. Structured Evidence &amp; Diff</strong>
+            <span>JSON + PR Markdown proof, latency &amp; verdict regression detection</span>
           </div>
           <div class="layer l4">
-            <strong>4. Thin Prose (AGENTS.md)</strong>
+            <strong>4. Thin Prose (AGENTS.md &amp; SKILL.md)</strong>
             <span>Judgment calls only — never repeat rules that belong in code</span>
           </div>
         </div>
@@ -528,7 +464,7 @@ slopguard all</code></pre>
           <tbody>
             <tr>
               <td><code>slopguard init</code></td>
-              <td>Creates a documented <code>slopguard.toml</code> template.</td>
+              <td>Auto-detects Rust, Node/TS, or Python and writes <code>slopguard.toml</code>.</td>
               <td><code>--force</code></td>
             </tr>
             <tr>
@@ -538,7 +474,7 @@ slopguard all</code></pre>
             </tr>
             <tr>
               <td><code>slopguard verify</code></td>
-              <td>Executes CLI and HTTP runtime invariants.</td>
+              <td>Executes CLI and HTTP runtime invariants with timeouts.</td>
               <td><code>--config</code>, <code>--json</code></td>
             </tr>
             <tr>
@@ -550,6 +486,16 @@ slopguard all</code></pre>
               <td><code>slopguard map</code></td>
               <td>Prints a compact Architecture &amp; Feature Map for humans and agents.</td>
               <td><code>--config</code></td>
+            </tr>
+            <tr>
+              <td><code>slopguard graph</code></td>
+              <td>Builds the real dependency graph and flags forbidden edges.</td>
+              <td><code>--mermaid</code>, <code>--json</code>, <code>--out</code></td>
+            </tr>
+            <tr>
+              <td><code>slopguard diff &lt;a&gt; &lt;b&gt;</code></td>
+              <td>Detects verdict, diagnostic, and latency regressions between two bundles.</td>
+              <td><code>--max-latency-increase-pct</code>, <code>--json</code></td>
             </tr>
           </tbody>
         </table>
@@ -599,6 +545,7 @@ expect_stdout_contains = ["ok"]
 forbid_stderr_contains = ["panicked at"]
 expect_json_keys = ["status", "version"]
 max_duration_ms = 5000
+timeout_ms = 30000
 idempotent = true
 
 [[runtime.http_checks]]
@@ -615,7 +562,7 @@ timeout_ms = 3000</code></pre>
       </section>
 
       <section id="verdicts">
-        <h2>Honest Verdicts &amp; Evidence Bundles</h2>
+        <h2>Verdicts, Regression Diff &amp; Evidence Bundles</h2>
         <p>
           Never confuse a missing environment variable or offline local server with a passing build — or with a code bug. <code>slopguard</code> reports three distinct states:
         </p>
@@ -631,12 +578,12 @@ timeout_ms = 3000</code></pre>
             <tr>
               <td><span class="pill pass">PASS</span></td>
               <td><code>0</code></td>
-              <td>All static rules and runtime checks passed.</td>
+              <td>All static rules, runtime checks, or diff comparisons passed.</td>
             </tr>
             <tr>
               <td><span class="pill fail">FAIL</span></td>
               <td><code>1</code></td>
-              <td>A boundary, pattern, comment rule, or runtime invariant failed.</td>
+              <td>A boundary, pattern, comment rule, timeout, runtime invariant, or regression failed.</td>
             </tr>
             <tr>
               <td><span class="pill blocked">BLOCKED</span></td>
@@ -646,25 +593,24 @@ timeout_ms = 3000</code></pre>
           </tbody>
         </table>
 
-        <p>Running <code>slopguard all</code> saves both files automatically:</p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
-          <pre><code>.slopguard/evidence/evidence.json   # Structured data for CI and AI agents
-.slopguard/evidence/evidence.md     # Clean Markdown table ready to paste into PRs</code></pre>
+          <pre><code># Compare main baseline against current branch evidence
+slopguard diff main-evidence.json .slopguard/evidence/evidence.json --max-latency-increase-pct 50</code></pre>
         </div>
       </section>
 
       <section id="agents">
-        <h2>AI Agent Workflow</h2>
+        <h2>AI Agent Skill</h2>
         <p>
-          Drop a short <code>AGENTS.md</code> in your repository so any coding agent (Cursor, Claude Code, Codex, Grok Bot) runs the exact same verification loop:
+          Copy <code>skills/slopguard/SKILL.md</code> into your agent environment (Cursor, Claude Code, Codex, Grok Bot) so agents automatically follow the deterministic verification loop:
         </p>
         <div class="code-wrap">
           <button class="copy-btn" type="button">Copy</button>
-          <pre><code>1. Run `slopguard map` before editing to learn architecture boundaries and features.
+          <pre><code>1. Run `slopguard map` and `slopguard graph` before editing.
 2. Implement the change cleanly without workaround comments.
-3. Run `slopguard all` and fix every diagnostic using its `fix_hint`.
-4. Attach `.slopguard/evidence/evidence.md` to the Pull Request.</code></pre>
+3. Run `slopguard all --json` and fix every diagnostic using its `fix_hint`.
+4. Run `slopguard diff` against baseline and attach `.slopguard/evidence/evidence.md` to the PR.</code></pre>
         </div>
       </section>
 
